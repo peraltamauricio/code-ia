@@ -84,9 +84,7 @@ export default async function AlumnosPage() {
               {published.map((s) => (
                 <a
                   key={s.id}
-                  href={s.url!}
-                  target="_blank"
-                  rel="noreferrer"
+                  href={`/ver?id=${encodeURIComponent(s.id)}&n=${encodeURIComponent(s.name)}`}
                   className="class-btn panel student-card"
                 >
                   <span className="class-btn-top">

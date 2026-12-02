@@ -21,8 +21,8 @@ export default function PortfolioPage() {
             <span className="mono-tag">portfolio.builder</span>
             <h2 className="section-title">Armá tu portfolio</h2>
             <p className="section-desc">
-              Completá los 4 pasos y mirá cómo se arma tu portfolio en vivo. Cuando te guste, lo descargás y
-              lo subís a internet.
+              Completá los 4 pasos y mirá cómo se arma tu portfolio en vivo. Cuando te guste, lo publicás en la
+              muestra del taller con un clic (entrando con tu usuario) o lo descargás para subirlo a Netlify.
             </p>
           </div>
 

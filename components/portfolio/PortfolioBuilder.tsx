@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import PublishBox from "./PublishBox";
 import {
   AVATARES,
   FUENTES,
@@ -388,6 +389,7 @@ export default function PortfolioBuilder() {
             {copied ? "✓ ¡Copiado!" : "📋 Copiar el código"}
           </button>
         </div>
+        <PublishBox html={html} />
         <div className="pf-next">
           <b>Después:</b> creá una carpeta <code>portfolio/</code>, guardá adentro este <code>index.html</code> y las
           carpetas de tus proyectos, y seguí el paso a paso de abajo para subirla a internet con Netlify 👇
