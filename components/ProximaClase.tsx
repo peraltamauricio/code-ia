@@ -7,8 +7,8 @@ const HITOS = [
   { n: 6, icon: "📌", label: "Pinterest" },
   { n: 8, icon: "🎮", label: "Juego con IA" },
   { n: 9, icon: "🏆", label: "Repaso" },
-  { n: 10, icon: "🚀", label: "Online" },
-  { n: 11, icon: "🎤", label: "Muestra" },
+  { n: 10, icon: "💼", label: "Portfolio" },
+  { n: 11, icon: "🚀", label: "Netlify + muestra" },
 ];
 
 export default function ProximaClase() {

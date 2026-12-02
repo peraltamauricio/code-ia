@@ -221,7 +221,7 @@ const contador = document.querySelector("#contador");
     id: "portfolio",
     icon: "💼",
     title: "Armar tu portfolio",
-    when: "Clases 9 y 10",
+    when: "Clase 10",
     intro: "Tu portfolio es una página que junta todos tus proyectos del taller. Lo armás completando un formulario y se ve en vivo.",
     pasos: [
       {
@@ -245,7 +245,7 @@ const contador = document.querySelector("#contador");
     id: "deploy-netlify",
     icon: "🚀",
     title: "Subir tu portfolio a internet con Netlify",
-    when: "Clase 10",
+    when: "Clase 11",
     intro: "Netlify publica tu carpeta gratis con un link propio. No hace falta GitHub: arrastrás la carpeta y listo.",
     pasos: [
       { t: "Checklist antes de subir: el archivo principal se llama index.html (todo en minúscula), las imágenes y los proyectos están adentro de la carpeta y ningún link empieza con C:\\." },
@@ -289,7 +289,7 @@ const contador = document.querySelector("#contador");
     id: "deploy-vercel",
     icon: "🔺",
     title: "Opción B: subir tu página con GitHub + Vercel",
-    when: "Clase 10 · para los que quieran más",
+    when: "Clase 11 · para los que quieran más",
     intro: "Dos pasos: guardás tu proyecto en GitHub y Vercel lo publica con un link propio. Gratis.",
     pasos: [
       { t: "Checklist antes de subir: el archivo principal se llama index.html (minúscula), las imágenes están dentro de la carpeta y las rutas no empiezan con C:\\." },
