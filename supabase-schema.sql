@@ -70,6 +70,17 @@ create policy "projects_delete_own_folder"
     and (storage.foldername(name))[1] = auth.uid()::text
   );
 
+-- Para que cada alumno pueda LISTAR y re-subir (upsert) archivos de su propia carpeta.
+-- (Sin esta policy, la lista "mis proyectos" sale vacía y subir un archivo con el mismo nombre falla.)
+drop policy if exists "projects_select_own_folder" on storage.objects;
+create policy "projects_select_own_folder"
+  on storage.objects for select
+  to authenticated
+  using (
+    bucket_id = 'projects'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
 -- ---------------------------------------------------------------
 -- 3) Primeros dos admins (Mauri y Siro) — paso manual, una sola vez
 -- ---------------------------------------------------------------

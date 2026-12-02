@@ -3,6 +3,7 @@ import Link from "next/link";
 import SubNav from "@/components/SubNav";
 import PortfolioBuilder from "@/components/portfolio/PortfolioBuilder";
 import DeploySteps from "@/components/portfolio/DeploySteps";
+import ProjectUploader from "@/components/portfolio/ProjectUploader";
 
 export const metadata: Metadata = {
   title: "Armá tu portfolio · CODE +IA",
@@ -27,6 +28,20 @@ export default function PortfolioPage() {
           </div>
 
           <PortfolioBuilder />
+        </div>
+      </section>
+
+      <section className="section" id="proyectos">
+        <div className="wrap">
+          <div className="section-head center">
+            <span className="mono-tag">mis.proyectos</span>
+            <h2 className="section-title">Subí tus proyectos</h2>
+            <p className="section-desc">
+              Tu Spotify, tu Pinterest, tu juego… Subí una carpeta por proyecto y se ven todos juntos en tu página de
+              portfolio, que aparece en la galería de todos los alumnos.
+            </p>
+          </div>
+          <ProjectUploader />
         </div>
       </section>
 

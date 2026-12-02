@@ -9,7 +9,8 @@ type StudentPage = {
   nickname: string;
   name: string;
   url: string | null;
-  fileCount: number;
+  projects: number;
+  hasPortfolio: boolean;
 };
 
 async function getStudents(): Promise<StudentPage[]> {
@@ -27,11 +28,10 @@ async function getStudents(): Promise<StudentPage[]> {
     profiles.map(async (p) => {
       const { data: files } = await supabaseAdmin!.storage.from("projects").list(p.id);
       const real = (files || []).filter((f) => f.name !== ".emptyFolderPlaceholder");
-      const hasIndex = real.some((f) => f.name.toLowerCase() === "index.html");
-      const url = hasIndex
-        ? supabaseAdmin!.storage.from("projects").getPublicUrl(`${p.id}/index.html`).data.publicUrl
-        : null;
-      return { id: p.id, nickname: p.nickname, name: p.name, url, fileCount: real.length };
+      const hasPortfolio = real.some((f) => f.id && f.name.toLowerCase() === "index.html");
+      const projects = real.filter((f) => !f.id).length;
+      const url = hasPortfolio || projects > 0 ? `/ver?id=${p.id}` : null;
+      return { id: p.id, nickname: p.nickname, name: p.name, url, projects, hasPortfolio };
     })
   );
 }
@@ -63,7 +63,7 @@ export default async function AlumnosPage() {
             <h2 className="section-title">Páginas de alumnos</h2>
             <p className="section-desc">
               Los sitios que construyó cada chico y chica del taller, con ayuda de IA. Se van
-              sumando a medida que suben su proyecto desde el portal.
+              sumando a medida que suben sus proyectos y su portfolio.
             </p>
           </div>
 
@@ -84,12 +84,12 @@ export default async function AlumnosPage() {
               {published.map((s) => (
                 <a
                   key={s.id}
-                  href={`/ver?id=${encodeURIComponent(s.id)}&n=${encodeURIComponent(s.name)}`}
+                  href={s.url!}
                   className="class-btn panel student-card"
                 >
                   <span className="class-btn-top">
                     <span className="class-btn-icon">🌐</span>
-                    <span className="class-btn-num">{s.fileCount} archivo{s.fileCount === 1 ? "" : "s"}</span>
+                    <span className="class-btn-num">{s.projects} proyecto{s.projects === 1 ? "" : "s"}</span>
                   </span>
                   <span className="class-btn-title" style={{ color: "var(--ink)", fontSize: 14 }}>
                     {s.name}
@@ -97,7 +97,7 @@ export default async function AlumnosPage() {
                   <span className="class-btn-foot">
                     <span className="class-btn-tool">@{s.nickname}</span>
                     <span className="class-btn-tag" style={{ color: "var(--violet-soft)", marginLeft: "auto" }}>
-                      ver página →
+                      ver portfolio →
                     </span>
                   </span>
                 </a>

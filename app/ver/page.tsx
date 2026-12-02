@@ -1,74 +1,44 @@
-"use client";
-
-// Muestra el portfolio publicado de un alumno: baja su index.html y lo dibuja en un marco aislado.
-
-import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import SubNav from "@/components/SubNav";
+import Viewer from "@/components/portfolio/Viewer";
+import { supabaseAdmin, supabaseAdminConfigured } from "@/lib/supabaseAdmin";
 
-const BASE = process.env.NEXT_PUBLIC_SUPABASE_URL;
+export const revalidate = 0;
 
-function Viewer() {
-  const params = useSearchParams();
-  const id = params.get("id") || "";
-  const nombre = params.get("n") || "Alumno";
-  const [html, setHtml] = useState<string | null>(null);
-  const [error, setError] = useState("");
+// La página pública de un alumno: /ver?id=<id>  (su portfolio y todos sus proyectos)
+// y /ver?id=<id>&p=<proyecto>  (un proyecto solo).
+export default async function VerPage({ searchParams }: { searchParams: { id?: string; p?: string } }) {
+  const id = searchParams.id || "";
+  const p = searchParams.p;
+  let nombre = "Alumno";
+  let projects: string[] = [];
+  let hasPortfolio = false;
+  let found = false;
 
-  useEffect(() => {
-    if (!BASE || !/^[0-9a-f-]{36}$/i.test(id)) {
-      setError("No encontramos esta página.");
-      return;
+  if (supabaseAdminConfigured && supabaseAdmin && /^[0-9a-f-]{36}$/i.test(id)) {
+    const { data: prof } = await supabaseAdmin.from("profiles").select("name").eq("id", id).maybeSingle();
+    if (prof) {
+      found = true;
+      nombre = prof.name;
+      const { data: items } = await supabaseAdmin.storage.from("projects").list(id, { limit: 200 });
+      const real = (items || []).filter((f) => f.name !== ".emptyFolderPlaceholder");
+      hasPortfolio = real.some((f) => f.id && f.name.toLowerCase() === "index.html");
+      projects = real.filter((f) => !f.id).map((f) => f.name);
     }
-    fetch(`${BASE}/storage/v1/object/public/projects/${id}/index.html`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.text() : Promise.reject(new Error("no está"))))
-      .then(setHtml)
-      .catch(() => setError("Todavía no publicó su portfolio."));
-  }, [id]);
-
-  function abrirGrande() {
-    if (!html) return;
-    const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-    window.open(url, "_blank");
   }
 
-  return (
-    <section className="section" style={{ borderTop: "none" }}>
-      <div className="wrap">
-        <div className="section-head center">
-          <span className="mono-tag">alumnos.showcase</span>
-          <h2 className="section-title">Portfolio de {nombre}</h2>
-        </div>
-        {error && <p className="level-desc" style={{ textAlign: "center" }}>{error}</p>}
-        {html && (
-          <>
-            <div className="game-row" style={{ justifyContent: "center", marginBottom: 12 }}>
-              <button type="button" className="btn" onClick={abrirGrande}>
-                ⤢ Abrir en pantalla completa
-              </button>
-            </div>
-            <iframe
-              title={`Portfolio de ${nombre}`}
-              sandbox="allow-scripts allow-popups"
-              srcDoc={html}
-              style={{ width: "100%", height: "78vh", border: "1px solid var(--panel-line)", borderRadius: 16, background: "#fff" }}
-            />
-          </>
-        )}
-        {!html && !error && <p className="level-desc" style={{ textAlign: "center" }}>Cargando…</p>}
-      </div>
-    </section>
-  );
-}
-
-export default function VerPage() {
   return (
     <>
       <div className="bg-grid" />
       <SubNav links={[{ href: "/alumnos", label: "🌐 alumnos" }]} />
-      <Suspense fallback={null}>
-        <Viewer />
-      </Suspense>
+      <section className="section" style={{ borderTop: "none" }}>
+        {found ? (
+          <Viewer id={id} nombre={nombre} projects={projects} hasPortfolio={hasPortfolio} p={p} />
+        ) : (
+          <div className="wrap">
+            <p className="level-desc" style={{ textAlign: "center" }}>No encontramos esta página.</p>
+          </div>
+        )}
+      </section>
     </>
   );
 }

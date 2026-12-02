@@ -111,3 +111,10 @@ legacy-static/  versión estática vieja (HTML puro), sin uso; se puede borrar
 - El usuario es Mauri (tallerista). Pide cambios chicos y seguidos; después de cada uno: type-check, commit, push, esperar el deploy, resincronizar el alias y confirmar en la URL en vivo.
 - El navegador integrado de la herramienta a veces falla al sacar capturas o directamente no navega: verificar con `curl` contra el sitio publicado.
 - Nunca pedir ni manejar la service role key; la carga el dueño directamente en Vercel.
+
+## Portfolio de cada alumno y galería
+
+- `/portfolio` → abajo del armador hay **"Subí tus proyectos"**: el alumno (logueado) sube **una carpeta por proyecto** (index.html + css + js + imágenes) a `projects/<id>/<proyecto>/...`. También puede **publicar el portfolio** armado (queda en `projects/<id>/index.html`).
+- `/ver?id=<id>` → la página pública de cada alumno: su portfolio arriba y la grilla de todos sus proyectos con vista previa. `/ver?id=<id>&p=<proyecto>` muestra un proyecto solo. Se arma en el navegador (`lib/proyectos.ts → bundle`): mete el CSS/JS adentro y apunta las imágenes al bucket, así no depende de que Supabase sirva HTML.
+- `/alumnos` → la galería con una tarjeta por alumno (cantidad de proyectos) que lleva a su `/ver`.
+- **Hace falta correr en Supabase** la policy `projects_select_own_folder` (está en `supabase-schema.sql`, sección 2) para que el alumno pueda ver su lista y re-subir archivos.
