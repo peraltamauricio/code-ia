@@ -5,7 +5,7 @@ const items = [
   { num: "[07]", title: "JAVASCRIPT", desc: "Botones que hacen cosas: me gusta, alertas, modo oscuro." },
   { num: "[08]", title: "MI JUEGO", desc: "Un mini juego propio con variables, if/else y azar." },
   { num: "[09]", title: "GRAN REPASO", desc: "Torneo en vivo y retos largos de HTML y CSS con autocorrección." },
-  { num: "[10]", title: "ARMAMOS EL PORTFOLIO", desc: "Ideas, armado del portfolio en la web y carpeta lista con todos los proyectos." },
+  { num: "[10]", title: "ARMAMOS EL PORTFOLIO", desc: "Ideas, carpeta del portfolio en VS Code y un repositorio en GitHub con todos los proyectos." },
   { num: "[11]", title: "NETLIFY + MUESTRA", desc: "Subimos todas las páginas con Netlify y cada participante presenta su portfolio a la familia." },
 ];
 

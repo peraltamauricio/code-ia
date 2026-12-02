@@ -218,10 +218,38 @@ const contador = document.querySelector("#contador");
     ],
   },
   {
+    id: "github-repo",
+    icon: "🐙",
+    title: "Guardar tu portfolio en GitHub",
+    when: "Clase 10",
+    intro: "GitHub guarda tu código en internet. Vas a crear un repositorio (repo) llamado portfolio y subir tu carpeta con todos los proyectos.",
+    pasos: [
+      {
+        t: "Antes de empezar, ordená tu carpeta así. Cada proyecto en su carpeta y con su index.html:",
+        code: `portfolio/\n├── index.html      ← la página principal (podés pedírsela a la IA)\n├── presentacion/\n│   └── index.html\n├── spotify/\n│   ├── index.html\n│   └── style.css\n├── pinterest/\n└── juego/`,
+        tip: "Los nombres, todo en minúscula y sin espacios ni tildes.",
+      },
+      { t: "Entrá a github.com y tocá «Sign up» (registrarse). Creá tu cuenta con un mail al que puedas entrar y confirmá el mail que te llega." },
+      { t: "Arriba a la derecha tocá el botón «+» y elegí «New repository» (nuevo repositorio)." },
+      { t: "En «Repository name» escribí portfolio. Dejalo en «Public» (público) y tocá el botón verde «Create repository»." },
+      {
+        t: "En la página que aparece, buscá el link «uploading an existing file» (subir un archivo existente) y tocalo.",
+        tip: "Está en la frase «…or create a new file or upload an existing file».",
+      },
+      {
+        t: "Abrí tu carpeta portfolio/ en el explorador de archivos, seleccioná TODO lo que hay ADENTRO (no la carpeta en sí) y arrastralo a la zona de GitHub.",
+        tip: "Las carpetas también se pueden arrastrar. index.html tiene que quedar a la vista, no adentro de otra carpeta.",
+      },
+      { t: "Esperá a que termine de cargar y, abajo de todo, tocá el botón verde «Commit changes» (guardar cambios)." },
+      { t: "¡Listo! Tu código ya está en GitHub. Copiá el link de tu repo (algo como github.com/tunombre/portfolio) y pasáselo a un compañero para que lo abra." },
+      { t: "¿Cambiaste algo en tu compu? Entrá a tu repo, tocá «Add file» → «Upload files», arrastrá lo nuevo y volvé a tocar «Commit changes».", tip: "Con GitHub guardado, la clase que viene publicamos tu portfolio en internet con Netlify en un minuto." },
+    ],
+  },
+  {
     id: "portfolio",
     icon: "💼",
-    title: "Subir tus proyectos a tu portfolio",
-    when: "Clase 10",
+    title: "Subir tus proyectos a la galería del taller",
+    when: "Opcional · para la muestra",
     intro: "Tu portfolio es una página que junta todos tus proyectos del taller. Subís una carpeta por proyecto y se ve todo junto.",
     pasos: [
       { t: "Entrá al portal (code-ia-taller.vercel.app/portal) con tu nickname y tu contraseña.", tip: "Si no entrás con tu usuario, no vas a poder subir nada." },
@@ -253,6 +281,7 @@ const contador = document.querySelector("#contador");
       },
       { t: "Abrí portfolio/index.html con doble clic y probá que todo ande (links, imágenes, botones) ANTES de subirlo." },
       { t: "Entrá a netlify.com y tocá «Sign up» (registrarse). Creá tu cuenta con un mail al que puedas entrar (o con Google) y confirmá el mail si te lo pide." },
+      { t: "Si ya tenés tu repositorio portfolio en GitHub, podés publicar directo desde ahí: «Add new site» → «Import an existing project» → «GitHub» → elegí tu repo portfolio → «Deploy». Si no, seguí con los pasos de abajo.", tip: "Con este camino, cada vez que cambies algo en GitHub el sitio se actualiza solo." },
       {
         t: "Una vez adentro, buscá «Add new site» (agregar sitio) y elegí «Deploy manually» (publicar a mano).",
         tip: "Si los botones tienen otro nombre, buscá la opción que dice «Drag and drop» (arrastrar y soltar). También podés entrar directo a app.netlify.com/drop.",

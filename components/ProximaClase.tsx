@@ -79,8 +79,8 @@ export default function ProximaClase() {
                   Ver la clase completa →
                 </a>
                 {nextClass.n >= 9 && (
-                  <Link className="btn" href="/portfolio">
-                    💼 Subir mis proyectos
+                  <Link className="btn" href="/guia">
+                    🐙 Guía de GitHub
                   </Link>
                 )}
                 <Link className="btn" href="/jugar">
