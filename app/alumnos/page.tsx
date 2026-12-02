@@ -80,27 +80,17 @@ export default async function AlumnosPage() {
           )}
 
           {published.length > 0 && (
-            <div className="class-grid" style={{ marginBottom: pending.length ? 36 : 0 }}>
+            <div className="al-grid" style={{ marginBottom: pending.length ? 40 : 0 }}>
               {published.map((s) => (
-                <a
-                  key={s.id}
-                  href={s.url!}
-                  className="class-btn panel student-card"
-                >
-                  <span className="class-btn-top">
-                    <span className="class-btn-icon">🌐</span>
-                    <span className="class-btn-num">{s.projects} proyecto{s.projects === 1 ? "" : "s"}</span>
+                <Link key={s.id} href={s.url!} className="al-card">
+                  <span className="al-avatar">{s.name.trim().charAt(0).toUpperCase()}</span>
+                  <span className="al-name">{s.name}</span>
+                  <span className="al-nick">@{s.nickname}</span>
+                  <span className="al-pill">
+                    {s.projects > 0 ? `${s.projects} proyecto${s.projects === 1 ? "" : "s"}` : "Portfolio publicado"}
                   </span>
-                  <span className="class-btn-title" style={{ color: "var(--ink)", fontSize: 14 }}>
-                    {s.name}
-                  </span>
-                  <span className="class-btn-foot">
-                    <span className="class-btn-tool">@{s.nickname}</span>
-                    <span className="class-btn-tag" style={{ color: "var(--violet-soft)", marginLeft: "auto" }}>
-                      ver portfolio →
-                    </span>
-                  </span>
-                </a>
+                  <span className="al-go">ver portfolio →</span>
+                </Link>
               ))}
             </div>
           )}
@@ -108,20 +98,15 @@ export default async function AlumnosPage() {
           {pending.length > 0 && (
             <>
               <div className="mono-tag" style={{ marginBottom: 14, justifyContent: "center", display: "flex" }}>
-                todavía sin publicar
+                todavía sin subir proyectos
               </div>
-              <div className="class-grid">
+              <div className="al-grid">
                 {pending.map((s) => (
-                  <div key={s.id} className="class-btn panel" style={{ opacity: 0.55, cursor: "default" }}>
-                    <span className="class-btn-top">
-                      <span className="class-btn-icon">🕓</span>
-                    </span>
-                    <span className="class-btn-title" style={{ fontSize: 14 }}>
-                      {s.name}
-                    </span>
-                    <span className="class-btn-foot">
-                      <span className="class-btn-tool">@{s.nickname}</span>
-                    </span>
+                  <div key={s.id} className="al-card is-pending">
+                    <span className="al-avatar">{s.name.trim().charAt(0).toUpperCase()}</span>
+                    <span className="al-name">{s.name}</span>
+                    <span className="al-nick">@{s.nickname}</span>
+                    <span className="al-pill">🕓 pronto</span>
                   </div>
                 ))}
               </div>

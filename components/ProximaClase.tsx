@@ -80,7 +80,7 @@ export default function ProximaClase() {
                 </a>
                 {nextClass.n >= 9 && (
                   <Link className="btn" href="/portfolio">
-                    💼 Armar mi portfolio
+                    💼 Subir mis proyectos
                   </Link>
                 )}
                 <Link className="btn" href="/jugar">

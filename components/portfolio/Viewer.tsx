@@ -9,6 +9,14 @@ import { bundle } from "@/lib/proyectos";
 const SANDBOX = "allow-scripts allow-popups allow-top-navigation-by-user-activation";
 export const prettyName = (slug: string) => slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 
+const ICONOS: [RegExp, string][] = [
+  [/spotify|music|musica/i, "🎧"],
+  [/pinterest|foto|galer/i, "📌"],
+  [/juego|game/i, "🎮"],
+  [/present/i, "🎤"],
+];
+const iconoDe = (slug: string) => ICONOS.find(([re]) => re.test(slug))?.[1] || "✨";
+
 function useBundle(id: string, folder: string, projects: string[]) {
   const [doc, setDoc] = useState<string | null>(null);
   const [error, setError] = useState(false);
@@ -36,16 +44,20 @@ function Frame({ id, folder, projects, title }: { id: string; folder: string; pr
   }
 
   if (error) return <p className="level-desc" style={{ textAlign: "center" }}>No se pudo cargar esta página (falta su index.html).</p>;
-  if (!doc) return <p className="level-desc" style={{ textAlign: "center" }}>Cargando…</p>;
+  if (!doc) return <div className="ver-loading">Cargando…</div>;
   return (
-    <>
-      <div className="game-row" style={{ justifyContent: "center", marginBottom: 12 }}>
-        <button type="button" className="btn" onClick={abrirGrande}>
-          ⤢ Abrir en pantalla completa
+    <div className="ver-browser">
+      <div className="ver-browser-bar">
+        <span className="ver-dots">
+          <i /> <i /> <i />
+        </span>
+        <span className="ver-url">{title}</span>
+        <button type="button" className="ver-full" onClick={abrirGrande}>
+          ⤢ pantalla completa
         </button>
       </div>
       <iframe title={title} sandbox={SANDBOX} srcDoc={doc} className="ver-frame" />
-    </>
+    </div>
   );
 }
 
@@ -75,50 +87,79 @@ export default function Viewer({
   hasPortfolio: boolean;
   p?: string;
 }) {
+  const [copiado, setCopiado] = useState(false);
   const home = `/ver?id=${encodeURIComponent(id)}`;
 
+  async function copiarLink() {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${home}`);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 1800);
+    } catch {}
+  }
+
   if (p) {
+    const idx = projects.indexOf(p);
+    const ant = idx > 0 ? projects[idx - 1] : null;
+    const sig = idx >= 0 && idx < projects.length - 1 ? projects[idx + 1] : null;
     return (
       <div className="wrap">
-        <div className="section-head center">
-          <span className="mono-tag">proyecto</span>
-          <h2 className="section-title">{prettyName(p)}</h2>
-          <p className="section-desc">
-            de <b>{nombre}</b> ·{" "}
-            <Link href={home} style={{ color: "var(--violet-soft)" }}>
-              ← volver a su portfolio
-            </Link>
-          </p>
+        <div className="ver-hero">
+          <Link href={home} className="ver-back">
+            ← Portfolio de {nombre}
+          </Link>
+          <h2 className="ver-title">
+            {iconoDe(p)} {prettyName(p)}
+          </h2>
         </div>
-        <Frame id={id} folder={p} projects={projects} title={`${prettyName(p)} de ${nombre}`} />
+        <Frame id={id} folder={p} projects={projects} title={`${prettyName(p)} · ${nombre}`} />
+        {(ant || sig) && (
+          <div className="ver-nav">
+            {ant ? <Link className="btn" href={`${home}&p=${ant}`}>← {prettyName(ant)}</Link> : <span />}
+            {sig ? <Link className="btn" href={`${home}&p=${sig}`}>{prettyName(sig)} →</Link> : <span />}
+          </div>
+        )}
       </div>
     );
   }
 
   return (
     <div className="wrap">
-      <div className="section-head center">
-        <span className="mono-tag">alumnos.showcase</span>
-        <h2 className="section-title">Portfolio de {nombre}</h2>
+      <div className="ver-hero">
+        <span className="ver-avatar">{nombre.trim().charAt(0).toUpperCase()}</span>
+        <span className="mono-tag">portfolio</span>
+        <h2 className="ver-title">{nombre}</h2>
+        <p className="ver-sub">
+          {projects.length > 0
+            ? `${projects.length} proyecto${projects.length === 1 ? "" : "s"} hechos en el taller CODE +IA`
+            : "Portfolio del taller CODE +IA"}
+        </p>
+        <div className="game-row" style={{ justifyContent: "center" }}>
+          <button type="button" className="btn" onClick={copiarLink}>
+            {copiado ? "✓ ¡Link copiado!" : "🔗 Copiar link"}
+          </button>
+          <Link className="btn" href="/alumnos">
+            🌐 Ver a todos los alumnos
+          </Link>
+        </div>
       </div>
 
       {hasPortfolio && <Frame id={id} folder="" projects={projects} title={`Portfolio de ${nombre}`} />}
 
       {projects.length > 0 && (
-        <>
-          <div className="mono-tag" style={{ margin: "30px 0 14px", display: "flex", justifyContent: "center" }}>
-            proyectos de {nombre} · {projects.length}
-          </div>
-          <div className="ver-grid">
-            {projects.map((slug) => (
-              <Link key={slug} href={`${home}&p=${slug}`} className="ver-card panel">
-                <Thumb id={id} slug={slug} projects={projects} />
-                <span className="ver-card-title">{prettyName(slug)}</span>
-                <span className="ver-card-go">ver proyecto →</span>
-              </Link>
-            ))}
-          </div>
-        </>
+        <div className="ver-grid">
+          {projects.map((slug) => (
+            <Link key={slug} href={`${home}&p=${slug}`} className="ver-card">
+              <Thumb id={id} slug={slug} projects={projects} />
+              <span className="ver-card-row">
+                <span className="ver-card-title">
+                  {iconoDe(slug)} {prettyName(slug)}
+                </span>
+                <span className="ver-card-go">abrir →</span>
+              </span>
+            </Link>
+          ))}
+        </div>
       )}
 
       {!hasPortfolio && projects.length === 0 && (

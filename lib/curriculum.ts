@@ -281,7 +281,7 @@ export const curriculum: ClassSession[] = [
   {
     n: 10,
     title: "Armamos el portfolio",
-    objetivo: "Armar el portfolio completo con la página del taller y dejar la carpeta lista para subirla a Netlify la clase que viene.",
+    objetivo: "Subir todos los proyectos a la página del taller para armar el portfolio de cada uno, y dejar la carpeta lista para Netlify la clase que viene.",
     teoria: [
       "Qué es un portfolio y para qué sirve: tu vitrina de proyectos (para la escuela, un trabajo o mostrarle a la familia).",
       "Secciones típicas: inicio, sobre mí, proyectos (una tarjeta por proyecto con captura y link) y contacto.",
@@ -290,11 +290,11 @@ export const curriculum: ClassSession[] = [
     ],
     practica: [
       "Ideas para tu portfolio: ¿qué proyectos van?, ¿qué página nueva querés sumar? (la presentación, el Spotify, el Pinterest, el juego o algo propio).",
-      "Armar el portfolio en la página (/portfolio): completar los 4 pasos (Sobre vos, Estilo, Proyectos, Contacto) y descargar el index.html.",
-      "Guardar el index.html en la carpeta portfolio/ y mover adentro una carpeta por proyecto (presentacion/, spotify/, pinterest/, juego/).",
-      "Probar con doble clic que el portfolio y cada link funcionen. Si algo falla, pedirle una pista a la IA.",
+      "Ordenar la carpeta portfolio/ con una carpeta por proyecto (presentacion/, spotify/, pinterest/, juego/), cada una con su index.html.",
+      "Subir cada proyecto en la página (/portfolio → Subí tus proyectos): nombre del proyecto + la carpeta. Repetir con cada uno.",
+      "Abrir tu página de portfolio (botón «Ver mi página de portfolio»): ahí se ven todos tus proyectos juntos. Probar que cada uno abra bien. Si algo falla, pedirle una pista a la IA.",
     ],
-    entregable: "Carpeta portfolio/ lista para subir: index.html + una carpeta por proyecto, todo abriendo con doble clic.",
+    entregable: "Todos tus proyectos subidos y visibles en tu página de portfolio (y en la galería de alumnos), más la carpeta portfolio/ lista para Netlify.",
     desafio: "Pedirle a la IA 3 ideas para mejorar tu portfolio, elegir una y aplicarla.",
     promptDemo: "tengo mi portfolio en HTML con 4 proyectos. dame 3 ideas para que se vea más lindo, sin tocar el código todavía",
     aiReply: "1) Una foto o avatar arriba. 2) Un color principal que se repita en botones y títulos. 3) Una frase corta que te presente. ¿Cuál probamos?",
@@ -319,7 +319,7 @@ export const curriculum: ClassSession[] = [
       "Netlify publica tu carpeta gratis con un link propio: se arrastra la carpeta y listo, sin GitHub.",
       "Checklist antes de subir: index.html en minúscula, imágenes adentro de la carpeta, rutas sin C:\\.",
       "Cómo actualizar: si cambiás algo, volvés a subir la carpeta y el link se actualiza.",
-      "Plan B: si Netlify se complica, el portfolio igual se sube al portal del taller y se ve en /alumnos.",
+      "Plan B: si Netlify se complica, tu portfolio igual está en la galería de alumnos (/alumnos).",
       "Cómo presentar en 2 minutos: qué hice, qué fue lo más difícil y qué aprendí.",
     ],
     practica: [

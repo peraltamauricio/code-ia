@@ -220,25 +220,22 @@ const contador = document.querySelector("#contador");
   {
     id: "portfolio",
     icon: "💼",
-    title: "Armar tu portfolio",
+    title: "Subir tus proyectos a tu portfolio",
     when: "Clase 10",
-    intro: "Tu portfolio es una página que junta todos tus proyectos del taller. Lo armás completando un formulario y se ve en vivo.",
+    intro: "Tu portfolio es una página que junta todos tus proyectos del taller. Subís una carpeta por proyecto y se ve todo junto.",
     pasos: [
+      { t: "Entrá al portal (code-ia-taller.vercel.app/portal) con tu nickname y tu contraseña.", tip: "Si no entrás con tu usuario, no vas a poder subir nada." },
       {
-        t: "Entrá a code-ia-taller.vercel.app/portfolio (también está en el menú, arriba, como «portfolio»).",
+        t: "Ordená tus proyectos en carpetas, cada uno con su index.html adentro:",
+        code: `portfolio/\n├── presentacion/\n│   └── index.html\n├── spotify/\n│   ├── index.html\n│   └── style.css\n├── pinterest/\n└── juego/`,
+        tip: "El archivo principal de cada proyecto se llama index.html, todo en minúscula.",
       },
-      {
-        t: "Completá los 4 pasos: Sobre vos, Estilo, Proyectos y Contacto. A la derecha ves cómo queda en vivo, y se guarda solo en tu compu.",
-        tip: "Escribí el «Sobre mí» con tus palabras, a mano: es lo más importante.",
-      },
-      {
-        t: "Ordená las carpetas así, todas adentro de portfolio/ (cada proyecto en su carpeta):",
-        code: `portfolio/\n├── index.html      ← el que descargás del armador\n├── img/            ← capturas de cada proyecto (opcional)\n├── presentacion/\n├── spotify/\n├── pinterest/\n└── juego/`,
-      },
-      { t: "Sacá una captura de cada proyecto con Windows + Shift + S, guardala en img/ y escribí su ruta (por ejemplo img/spotify.png) en el campo «Captura» del proyecto." },
-      { t: "Al terminar tocá «Descargar index.html» y guardalo adentro de la carpeta portfolio/." },
-      { t: "Abrí portfolio/index.html con doble clic y probá TODOS los links. Si uno no abre, revisá el nombre de la carpeta y las mayúsculas." },
-      { t: "Abrilo también en VS Code: el código está comentado, en secciones. Probá cambiar un color o un texto, guardá y refrescá.", tip: "Así vas entendiendo cómo está hecho tu propio portfolio." },
+      { t: "Andá a «portfolio» en el menú de arriba y bajá hasta «Subí tus proyectos»." },
+      { t: "Escribí el nombre del proyecto (por ejemplo Spotify) o tocá uno de los botones de abajo." },
+      { t: "Tocá «📁 Subir carpeta del proyecto» y elegí la carpeta de ese proyecto (por ejemplo la carpeta spotify). Se suben el HTML, el CSS, el JS y las imágenes." },
+      { t: "Repetí los pasos 4 y 5 con cada proyecto: presentación, Spotify, Pinterest, juego…" },
+      { t: "Tocá «👀 Ver mi página de portfolio»: ahí se ven todos tus proyectos juntos, cada uno con su vista previa. Tocá uno para abrirlo." },
+      { t: "Entrá a «alumnos» en el menú y comprobá que tu tarjeta aparezca en la galería.", tip: "Si un proyecto no se ve bien, casi siempre es una imagen con otro nombre o una ruta que empieza con C:\\. Pedile una pista a la IA." },
     ],
   },
   {
@@ -250,7 +247,7 @@ const contador = document.querySelector("#contador");
     pasos: [
       { t: "Checklist antes de subir: el archivo principal se llama index.html (todo en minúscula), las imágenes y los proyectos están adentro de la carpeta y ningún link empieza con C:\\." },
       {
-        t: "Armá la carpeta portfolio/ así. El index.html tiene que estar directamente adentro, no dentro de otra carpeta:",
+        t: "Armá la carpeta portfolio/ así. El index.html tiene que estar directamente adentro, no dentro de otra carpeta (si no tenés uno, pedile a la IA: «haceme un index.html con links a mis proyectos spotify/, pinterest/ y juego/»):",
         code: `portfolio/\n├── index.html\n├── img/\n├── spotify/\n│   └── index.html\n├── pinterest/\n│   └── index.html\n└── juego/\n    └── index.html`,
         tip: "Si el index.html queda dentro de otra carpeta, Netlify muestra «Page not found».",
       },
@@ -269,20 +266,6 @@ const contador = document.querySelector("#contador");
       { t: "Abrí tu link desde el celular y mandáselo a alguien de tu familia para que lo vea." },
       { t: "¿Cambiaste algo? Volvé a tu sitio en Netlify, entrá a la pestaña «Deploys» y arrastrá otra vez la carpeta portfolio/. Se actualiza en segundos." },
       { t: "¿No se ven las imágenes o un link da error? Casi siempre es una ruta: revisá las mayúsculas (Foto.JPG no es igual a foto.jpg) y que cada archivo esté adentro de la carpeta.", tip: "Copiale el problema a la IA junto con tu código y pedile: «explicame qué está mal como si tuviera 14 años»." },
-    ],
-  },
-  {
-    id: "deploy-portal",
-    icon: "🎪",
-    title: "Subir tu portfolio al portal para la muestra",
-    when: "Clase 11 · Plan B",
-    intro: "Para la muestra final, tu portfolio también tiene que estar en el portal del taller. Se ve en la galería de alumnos que mira tu familia.",
-    pasos: [
-      { t: "Entrá al portal (code-ia-taller.vercel.app/portal) con tu nickname y tu contraseña." },
-      { t: "En tu panel, tocá el botón «+ subir archivos»." },
-      { t: "Subí tu index.html. Tiene que llamarse exactamente index.html (minúscula), si no, no aparece en la galería." },
-      { t: "Si tu portfolio usa archivos aparte (por ejemplo style.css, script.js o imágenes), subilos también.", tip: "El portfolio que descargás del armador es un solo archivo: no necesita nada más." },
-      { t: "Entrá a la galería «alumnos» desde el menú y comprobá que tu página aparezca y se abra bien." },
     ],
   },
   {

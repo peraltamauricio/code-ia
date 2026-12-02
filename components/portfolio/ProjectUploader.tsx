@@ -1,16 +1,22 @@
 "use client";
 
-// "Mis proyectos": cada alumno sube la carpeta de cada proyecto (Spotify, Pinterest, juego…)
-// y todos aparecen en su página de portfolio (/ver) y en la galería (/alumnos).
+// "Mis proyectos": cada alumno arrastra (o elige) la carpeta de cada proyecto y todos
+// aparecen juntos en su página de portfolio (/ver) y en la galería (/alumnos).
 
 import Link from "next/link";
-import { ChangeEvent, useCallback, useEffect, useState } from "react";
+import { ChangeEvent, DragEvent, useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { usePlayer } from "@/components/juegos/players";
 import { ALLOWED, MAX_FILE_MB, MAX_FILES, cleanSeg, slugify } from "@/lib/proyectos";
 import { prettyName } from "./Viewer";
 
-const SUGERIDOS = ["Presentación", "Spotify", "Pinterest", "Juego", "Mi página nueva"];
+const SUGERIDOS = [
+  { n: "Presentación", i: "🎤" },
+  { n: "Spotify", i: "🎧" },
+  { n: "Pinterest", i: "📌" },
+  { n: "Juego", i: "🎮" },
+  { n: "Mi página nueva", i: "✨" },
+];
 
 const MIME: Record<string, string> = {
   html: "text/html; charset=utf-8",
@@ -30,13 +36,39 @@ const MIME: Record<string, string> = {
 
 type Item = { file: File; rel: string };
 
+// Lee una carpeta arrastrada (con sus subcarpetas).
+type Entry = {
+  isFile: boolean;
+  isDirectory: boolean;
+  name: string;
+  fullPath: string;
+  file?: (ok: (f: File) => void, err: () => void) => void;
+  createReader?: () => { readEntries: (ok: (e: Entry[]) => void, err: () => void) => void };
+};
+async function walk(entry: Entry, out: Item[]) {
+  if (entry.isFile && entry.file) {
+    const file = await new Promise<File>((ok, err) => entry.file!(ok, err));
+    out.push({ file, rel: entry.fullPath.replace(/^\//, "") });
+  } else if (entry.isDirectory && entry.createReader) {
+    const reader = entry.createReader();
+    for (;;) {
+      const batch = await new Promise<Entry[]>((ok, err) => reader.readEntries(ok, err));
+      if (!batch.length) break;
+      for (const e of batch) await walk(e, out);
+    }
+  }
+}
+
 export default function ProjectUploader() {
   const { player, ready } = usePlayer();
   const [projects, setProjects] = useState<string[]>([]);
   const [hasPortfolio, setHasPortfolio] = useState(false);
   const [nombre, setNombre] = useState("");
-  const [busy, setBusy] = useState("");
+  const [prog, setProg] = useState<{ i: number; n: number } | null>(null);
+  const [drag, setDrag] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const folderRef = useRef<HTMLInputElement>(null);
+  const busy = !!prog;
 
   const load = useCallback(async () => {
     if (!supabase || !player) return;
@@ -50,37 +82,34 @@ export default function ProjectUploader() {
     load();
   }, [load]);
 
-  async function subir(items: Item[]) {
-    if (!supabase || !player) return;
-    const slug = slugify(nombre);
-    if (!nombre.trim()) return setMsg({ ok: false, text: "Primero escribí el nombre del proyecto (por ejemplo, Spotify)." });
-    if (items.length === 0) return;
+  async function subir(items: Item[], carpeta?: string) {
+    if (!supabase || !player || busy) return;
+    const nombreFinal = nombre.trim() || (carpeta ? prettyName(slugify(carpeta)) : "");
+    if (!nombreFinal) return setMsg({ ok: false, text: "Escribí cómo se llama el proyecto (por ejemplo, Spotify) y probá de nuevo." });
+    if (items.length === 0) return setMsg({ ok: false, text: "No encontré archivos. Probá arrastrando la carpeta del proyecto." });
     if (items.length > MAX_FILES) return setMsg({ ok: false, text: `Son demasiados archivos (máximo ${MAX_FILES}).` });
+    const slug = slugify(nombreFinal);
 
-    // Solo archivos permitidos y no muy pesados
     const ok: Item[] = [];
-    const skipped: string[] = [];
+    let skipped = 0;
     for (const it of items) {
-      const okExt = ALLOWED.test(it.rel);
-      const okSize = it.file.size <= MAX_FILE_MB * 1024 * 1024;
-      if (okExt && okSize) ok.push(it);
-      else skipped.push(it.rel);
+      if (ALLOWED.test(it.rel) && it.file.size <= MAX_FILE_MB * 1024 * 1024) ok.push(it);
+      else skipped++;
     }
     if (!ok.some((it) => /^index\.html?$/i.test(it.rel)))
       return setMsg({
         ok: false,
-        text: "El proyecto tiene que tener un archivo index.html (el principal) en la carpeta de arriba de todo.",
+        text: "Falta el archivo index.html (el principal) arriba de todo en la carpeta. Revisá que se llame así, en minúscula.",
       });
     if (projects.includes(slug) && !confirm(`Ya tenés un proyecto "${prettyName(slug)}". Si seguís, se pisan los archivos con el mismo nombre. ¿Seguro?`)) return;
 
     setMsg(null);
     let fails = 0;
     for (let i = 0; i < ok.length; i++) {
-      setBusy(`Subiendo ${i + 1} de ${ok.length}…`);
+      setProg({ i: i + 1, n: ok.length });
       const { file, rel } = ok[i];
       const segs = rel.split("/").map(cleanSeg).filter(Boolean);
-      if (segs.length === 1 && /^index\.htm$/i.test(segs[0])) segs[0] = "index.html";
-      if (segs.length === 1 && /^index\.html$/i.test(segs[0])) segs[0] = "index.html";
+      if (segs.length === 1 && /^index\.html?$/i.test(segs[0])) segs[0] = "index.html";
       const ext = (segs[segs.length - 1].split(".").pop() || "").toLowerCase();
       const { error } = await supabase.storage
         .from("projects")
@@ -90,12 +119,12 @@ export default function ProjectUploader() {
         setMsg({ ok: false, text: `No se pudo subir ${rel}: ${error.message}` });
       }
     }
-    setBusy("");
+    setProg(null);
     await load();
     if (fails === 0) {
       setMsg({
         ok: true,
-        text: `¡Listo! "${prettyName(slug)}" ya está en tu portfolio.${skipped.length ? ` (No se subieron ${skipped.length} archivos: tipo no permitido o muy pesados.)` : ""}`,
+        text: `🎉 ¡Listo! «${prettyName(slug)}» ya está en tu portfolio.${skipped ? ` (No se subieron ${skipped} archivos: tipo no permitido o muy pesados.)` : ""}`,
       });
       setNombre("");
     }
@@ -104,19 +133,33 @@ export default function ProjectUploader() {
   function onFolder(e: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files || []);
     e.target.value = "";
-    // La carpeta que eligió es el proyecto: le sacamos el primer tramo del camino.
+    const first = (files[0] as (File & { webkitRelativePath?: string }) | undefined)?.webkitRelativePath || "";
+    const carpeta = first.includes("/") ? first.split("/")[0] : undefined;
     subir(
       files.map((file) => {
         const wr = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
         return { file, rel: wr.includes("/") ? wr.split("/").slice(1).join("/") : wr };
       }),
+      carpeta,
     );
   }
 
-  function onFiles(e: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files || []);
-    e.target.value = "";
-    subir(files.map((file) => ({ file, rel: file.name })));
+  async function onDrop(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    setDrag(false);
+    if (busy) return;
+    const list = Array.from(e.dataTransfer.items || [])
+      .map((it) => (it as DataTransferItem & { webkitGetAsEntry?: () => Entry | null }).webkitGetAsEntry?.())
+      .filter(Boolean) as Entry[];
+    if (!list.length) return;
+    const out: Item[] = [];
+    for (const en of list) await walk(en, out);
+    // Una sola carpeta arrastrada = ese es el proyecto: le sacamos el primer tramo del camino.
+    if (list.length === 1 && list[0].isDirectory) {
+      subir(out.map((it) => ({ file: it.file, rel: it.rel.split("/").slice(1).join("/") })), list[0].name);
+    } else {
+      subir(out);
+    }
   }
 
   async function listAll(prefix: string): Promise<string[]> {
@@ -132,128 +175,150 @@ export default function ProjectUploader() {
   async function borrar(slug: string) {
     if (!supabase || !player) return;
     if (!confirm(`¿Borrar el proyecto "${prettyName(slug)}" y todos sus archivos? No se puede deshacer.`)) return;
-    setBusy("Borrando…");
+    setProg({ i: 0, n: 1 });
     const paths = await listAll(`${player.id}/${slug}`);
     if (paths.length) await supabase.storage.from("projects").remove(paths);
-    setBusy("");
-    setMsg({ ok: true, text: `Se borró "${prettyName(slug)}".` });
+    setProg(null);
+    setMsg({ ok: true, text: `Se borró «${prettyName(slug)}».` });
     load();
   }
 
   const home = player ? `/ver?id=${encodeURIComponent(player.id)}` : "/alumnos";
 
-  return (
-    <div className="pf-publish pu">
-      {!ready ? (
-        <p className="game-desc" style={{ margin: 0, maxWidth: "none" }}>Cargando…</p>
-      ) : !player ? (
-        <p className="game-desc" style={{ margin: 0, maxWidth: "none" }}>
-          Para subir tus proyectos tenés que entrar con tu usuario.{" "}
-          <Link href="/portal" style={{ color: "var(--violet-soft)", fontWeight: 700 }}>
-            Entrar al portal →
-          </Link>{" "}
-          y volvé a esta página.
-        </p>
-      ) : (
-        <>
-          <p className="game-desc" style={{ margin: "0 0 14px", maxWidth: "none" }}>
-            Hola, <b>{player.name}</b>. Subí <b>una carpeta por proyecto</b> (con su <code>index.html</code>, su CSS,
-            su JS y sus imágenes). Todos se ven juntos en{" "}
-            <Link href={home} style={{ color: "var(--violet-soft)", fontWeight: 700 }}>
-              tu página de portfolio
-            </Link>
-            , y esa página aparece en{" "}
-            <Link href="/alumnos" style={{ color: "var(--violet-soft)" }}>
-              la galería de todos los alumnos
-            </Link>
-            .
-          </p>
+  if (!ready) return <div className="pu panel"><p className="pu-muted">Cargando…</p></div>;
 
-          <label className="pu-label">1. ¿Cómo se llama el proyecto?</label>
+  if (!player)
+    return (
+      <div className="pu panel pu-login">
+        <div className="pu-login-icon">🔐</div>
+        <h3>Entrá con tu usuario para subir tus proyectos</h3>
+        <p className="pu-muted">Tu usuario es el que te dimos en el taller (nickname y contraseña).</p>
+        <Link href="/portal" className="btn btn-solid spotlight">
+          Entrar al portal →
+        </Link>
+        <p className="pu-muted" style={{ marginTop: 10 }}>Después volvé a esta página.</p>
+      </div>
+    );
+
+  return (
+    <div className="pu panel">
+      <div className="pu-top">
+        <span className="pu-avatar">{player.name.trim().charAt(0).toUpperCase()}</span>
+        <div>
+          <b>Hola, {player.name} 👋</b>
+          <div className="pu-muted">
+            {projects.length === 0 ? "Todavía no subiste ningún proyecto." : `Tenés ${projects.length} proyecto${projects.length === 1 ? "" : "s"} en tu portfolio.`}
+          </div>
+        </div>
+        {(projects.length > 0 || hasPortfolio) && (
+          <Link className="btn" href={home} style={{ marginLeft: "auto" }}>
+            👀 Ver mi portfolio
+          </Link>
+        )}
+      </div>
+
+      <div className="pu-step">
+        <span className="pu-num">1</span>
+        <div className="pu-step-body">
+          <label className="pu-label" htmlFor="pu-name">¿Qué proyecto vas a subir?</label>
+          <div className="pu-chips">
+            {SUGERIDOS.map((s) => (
+              <button
+                key={s.n}
+                type="button"
+                className={`pu-chip${nombre === s.n ? " is-on" : ""}`}
+                onClick={() => setNombre(nombre === s.n ? "" : s.n)}
+              >
+                {s.i} {s.n}
+              </button>
+            ))}
+          </div>
           <input
+            id="pu-name"
             className="pu-input"
-            list="pu-sugeridos"
-            placeholder="Spotify, Pinterest, Juego…"
+            placeholder="…o escribí otro nombre"
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             maxLength={40}
           />
-          <datalist id="pu-sugeridos">
-            {SUGERIDOS.map((s) => (
-              <option key={s} value={s} />
-            ))}
-          </datalist>
-          <div className="pu-chips">
-            {SUGERIDOS.map((s) => (
-              <button key={s} type="button" className="pu-chip" onClick={() => setNombre(s)}>
-                {s}
-              </button>
-            ))}
-          </div>
+        </div>
+      </div>
 
-          <label className="pu-label">2. Elegí la carpeta del proyecto</label>
-          <div className="game-row" style={{ justifyContent: "flex-start" }}>
-            <label className="btn btn-solid" style={{ cursor: "pointer" }}>
-              {busy || "📁 Subir carpeta del proyecto"}
-              <input
-                type="file"
-                multiple
-                onChange={onFolder}
-                disabled={!!busy}
-                style={{ display: "none" }}
-                {...({ webkitdirectory: "", directory: "" } as object)}
-              />
-            </label>
-            <label className="btn" style={{ cursor: "pointer" }}>
-              📄 O elegir archivos sueltos
-              <input
-                type="file"
-                multiple
-                accept=".html,.htm,.css,.js,.png,.jpg,.jpeg,.gif,.webp,.svg,.ico,.json,.txt"
-                onChange={onFiles}
-                disabled={!!busy}
-                style={{ display: "none" }}
-              />
-            </label>
+      <div className="pu-step">
+        <span className="pu-num">2</span>
+        <div className="pu-step-body">
+          <label className="pu-label">Arrastrá la carpeta del proyecto</label>
+          <div
+            className={`pu-drop${drag ? " is-over" : ""}${busy ? " is-busy" : ""}`}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDrag(true);
+            }}
+            onDragLeave={() => setDrag(false)}
+            onDrop={onDrop}
+            onClick={() => !busy && folderRef.current?.click()}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && !busy && folderRef.current?.click()}
+          >
+            {prog ? (
+              <>
+                <div className="pu-drop-icon">⏳</div>
+                <b>{prog.i === 0 ? "Borrando…" : `Subiendo ${prog.i} de ${prog.n}…`}</b>
+                <div className="pu-bar">
+                  <div className="pu-bar-fill" style={{ width: `${prog.i === 0 ? 100 : (prog.i / prog.n) * 100}%` }} />
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="pu-drop-icon">{drag ? "📂" : "📁"}</div>
+                <b>{drag ? "¡Soltala acá!" : "Arrastrá la carpeta hasta acá"}</b>
+                <span className="pu-muted">o tocá para elegirla desde tu compu</span>
+              </>
+            )}
+            <input
+              ref={folderRef}
+              type="file"
+              multiple
+              onChange={onFolder}
+              disabled={busy}
+              style={{ display: "none" }}
+              {...({ webkitdirectory: "", directory: "" } as object)}
+            />
           </div>
-          <p className="game-best" style={{ margin: "10px 0 0" }}>
-            Se aceptan .html, .css, .js e imágenes (hasta {MAX_FILE_MB} MB cada una). El archivo principal tiene que llamarse{" "}
-            <b>index.html</b>.
+          <p className="pu-hint">
+            La carpeta tiene que tener un <b>index.html</b> adentro. Se aceptan HTML, CSS, JS e imágenes (hasta {MAX_FILE_MB} MB cada una).
           </p>
+        </div>
+      </div>
 
-          {msg && <p className={msg.ok ? "pf-publish-ok" : "portal-error"}>{msg.text}</p>}
+      {msg && <div className={msg.ok ? "pu-msg is-ok" : "pu-msg is-err"}>{msg.text}</div>}
 
-          <div className="mono-tag" style={{ margin: "20px 0 10px" }}>
-            mis proyectos subidos · {projects.length}
-          </div>
+      <div className="pu-step">
+        <span className="pu-num">3</span>
+        <div className="pu-step-body">
+          <div className="pu-label">Tus proyectos subidos</div>
           {projects.length === 0 ? (
-            <p className="game-best" style={{ margin: 0 }}>Todavía no subiste ninguno.</p>
+            <p className="pu-muted" style={{ margin: 0 }}>Cuando subas el primero aparece acá. Repetí los pasos 1 y 2 con cada proyecto.</p>
           ) : (
             <ul className="pu-list">
               {projects.map((s) => (
                 <li key={s}>
-                  <span>🌐 {prettyName(s)}</span>
+                  <span className="pu-proj">🌐 {prettyName(s)}</span>
                   <span className="pu-actions">
-                    <Link href={`${home}&p=${s}`} style={{ color: "var(--violet-soft)" }}>
+                    <Link className="pu-link" href={`${home}&p=${s}`}>
                       ver →
                     </Link>
-                    <button type="button" className="pu-del" onClick={() => borrar(s)} disabled={!!busy}>
-                      🗑 borrar
+                    <button type="button" className="pu-del" onClick={() => borrar(s)} disabled={busy}>
+                      🗑
                     </button>
                   </span>
                 </li>
               ))}
             </ul>
           )}
-          {(projects.length > 0 || hasPortfolio) && (
-            <p style={{ margin: "14px 0 0" }}>
-              <Link className="btn btn-solid" href={home}>
-                👀 Ver mi página de portfolio
-              </Link>
-            </p>
-          )}
-        </>
-      )}
+        </div>
+      </div>
     </div>
   );
 }

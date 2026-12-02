@@ -32,7 +32,7 @@ Sitio del taller **CODE +IA** (programación e inteligencia artificial para chic
 - **JavaScript casi no se vio** (apenas el `alert`, el resto con la IA): por eso hay pocas preguntas y bugs de JS, y los retos y bloques son de HTML y CSS; lo único de JS es `alert`. En la vista previa el `alert` se dibuja como un cartelito que no traba la pantalla.
 - **Bloques estilo Scratch** (`/jugar` → Bloques): definiciones y generador de código en [lib/bloques.ts](lib/bloques.ts), pantalla en `components/juegos/Bloques.tsx`. Los bloques generan HTML, CSS y `alert` y se ven al lado; hay un modo libre y retos con misiones.
 - **Retos largos** (`/jugar` → Retos): contenido en [lib/retos.ts](lib/retos.ts). Cada reto tiene *misiones* con una prueba que se evalúa dentro de la vista previa del alumno y se tilda sola. Ayudas para escribir pruebas: `__js()` (el JS del alumno, sin comentarios) y `__rule("texto", /regex/)` (¿hay una regla de CSS así?). Los retos con `interactive: true` recargan la vista previa después de probar los botones. El progreso y los borradores se guardan en el navegador de cada alumno (localStorage). Cuidado al sumar misiones: comprobar que **con el código inicial no se tilde ninguna** y que **con la solución se tilden todas**.
-- **Armador de portfolio** (`/portfolio`): el generador está en [lib/portfolio.ts](lib/portfolio.ts) (devuelve un solo `index.html` con CSS y JS comentados) y el formulario en `components/portfolio/`. El borrador se guarda en el navegador.
+- **Portfolio** (`/portfolio`): el alumno sube una carpeta por proyecto (componente `components/portfolio/ProjectUploader.tsx`, helpers en [lib/proyectos.ts](lib/proyectos.ts)) y se ven todos juntos en su página `/ver`. Ya no hay armador de portfolio con formulario.
 - **Guías paso a paso** en [lib/guias.ts](lib/guias.ts): el deploy principal es **Netlify** (arrastrar la carpeta); GitHub + Vercel quedó como opción B y subir al portal como plan B.
 - Preguntas, bugs y pares del memotest: [lib/juegos.ts](lib/juegos.ts) (lo de JavaScript se esconde solo hasta habilitar la Clase 7).
 
@@ -114,7 +114,7 @@ legacy-static/  versión estática vieja (HTML puro), sin uso; se puede borrar
 
 ## Portfolio de cada alumno y galería
 
-- `/portfolio` → abajo del armador hay **"Subí tus proyectos"**: el alumno (logueado) sube **una carpeta por proyecto** (index.html + css + js + imágenes) a `projects/<id>/<proyecto>/...`. También puede **publicar el portfolio** armado (queda en `projects/<id>/index.html`).
+- `/portfolio` → está **"Subí tus proyectos"**: el alumno (logueado) sube **una carpeta por proyecto** (index.html + css + js + imágenes) a `projects/<id>/<proyecto>/...`. También puede **publicar el portfolio** armado (queda en `projects/<id>/index.html`).
 - `/ver?id=<id>` → la página pública de cada alumno: su portfolio arriba y la grilla de todos sus proyectos con vista previa. `/ver?id=<id>&p=<proyecto>` muestra un proyecto solo. Se arma en el navegador (`lib/proyectos.ts → bundle`): mete el CSS/JS adentro y apunta las imágenes al bucket, así no depende de que Supabase sirva HTML.
 - `/alumnos` → la galería con una tarjeta por alumno (cantidad de proyectos) que lleva a su `/ver`.
 - **Hace falta correr en Supabase** la policy `projects_select_own_folder` (está en `supabase-schema.sql`, sección 2) para que el alumno pueda ver su lista y re-subir archivos.
