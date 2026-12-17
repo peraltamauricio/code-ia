@@ -10,5 +10,8 @@ export const supabaseAdminConfigured = Boolean(url && serviceKey);
 export const supabaseAdmin = supabaseAdminConfigured
   ? createClient(url as string, serviceKey as string, {
       auth: { autoRefreshToken: false, persistSession: false },
+      // Next guarda para siempre las respuestas de fetch del servidor si no se le dice lo contrario:
+      // sin esto, la muestra sigue mostrando "vacío" aunque el alumno ya haya subido.
+      global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
     })
   : null;
