@@ -4,7 +4,7 @@
 export const BUCKET_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/projects`;
 
 /** Tipos de archivo que se pueden subir. */
-export const ALLOWED = /\.(html?|css|js|json|txt|png|jpe?g|gif|webp|svg|ico)$/i;
+export const ALLOWED = /\.(html?|css|js|json|txt|png|jpe?g|jfif|gif|webp|avif|svg|ico)$/i;
 export const MAX_FILE_MB = 5;
 export const MAX_FILES = 80;
 
