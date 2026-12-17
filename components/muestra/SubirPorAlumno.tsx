@@ -1,20 +1,16 @@
 "use client";
 
-// Solo talleristas: elegir un alumno y subirle sus carpetas.
+// Solo talleristas: elegir un alumno y subirle las carpetas o el link.
 
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
-import { LINK_FILE } from "@/lib/links";
-import ProjectUploader from "@/components/portfolio/ProjectUploader";
+import SumarPortfolio from "./SumarPortfolio";
 
 type Alumno = { id: string; name: string };
 
-export default function SubirPorAlumno() {
-  const router = useRouter();
+export default function SubirPorAlumno({ yo }: { yo: { id: string; name: string } }) {
   const [alumnos, setAlumnos] = useState<Alumno[]>([]);
   const [id, setId] = useState("");
-  const [conLink, setConLink] = useState(false);
   const elegido = alumnos.find((a) => a.id === id);
 
   useEffect(() => {
@@ -26,30 +22,12 @@ export default function SubirPorAlumno() {
       .then(({ data }) => setAlumnos(data || []));
   }, []);
 
-  const mirarLink = useCallback(async () => {
-    setConLink(false);
-    if (!supabase || !id) return;
-    const { data } = await supabase.storage.from("projects").list(id, { search: LINK_FILE });
-    setConLink(!!data?.some((f) => f.name === LINK_FILE));
-  }, [id]);
-
-  useEffect(() => {
-    mirarLink();
-  }, [mirarLink]);
-
-  async function sacarLink() {
-    if (!supabase || !elegido || !confirm(`¿Sacar el link guardado de ${elegido.name}?`)) return;
-    await supabase.storage.from("projects").remove([`${id}/${LINK_FILE}`]);
-    await mirarLink();
-    router.refresh();
-  }
-
   return (
     <div className="mu-me">
       <div className="mu-mine panel is-form">
         <div className="mu-mine-head">
           <b>Modo tallerista: subir por un alumno</b>
-          <p>Elegí de quién son los proyectos y arrastrá las carpetas.</p>
+          <p>Elegí de quién es el portfolio y subí sus carpetas o pegá su link.</p>
         </div>
         <div className="pu-chips">
           {alumnos.map((a) => (
@@ -59,15 +37,7 @@ export default function SubirPorAlumno() {
           ))}
         </div>
       </div>
-      {elegido && conLink && (
-        <p className="mu-note">
-          {elegido.name} tiene un link guardado y la muestra usa ese.{" "}
-          <button type="button" className="pu-link" onClick={sacarLink}>
-            Sacar el link
-          </button>
-        </p>
-      )}
-      {elegido && <ProjectUploader key={elegido.id} alumno={elegido} />}
+      {elegido && <SumarPortfolio key={elegido.id} yo={yo} alumno={elegido} />}
     </div>
   );
 }
