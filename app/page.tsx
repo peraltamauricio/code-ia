@@ -5,7 +5,7 @@ import MiPortfolio from "@/components/muestra/MiPortfolio";
 import Preview from "@/components/muestra/Preview";
 import { supabaseAdmin, supabaseAdminConfigured } from "@/lib/supabaseAdmin";
 import { cleanLink, LINK_FILE } from "@/lib/links";
-import { autorDe, DEL_TALLER, normal } from "@/lib/autor";
+import { armarTarjetas, type Cuenta } from "@/lib/tarjetas";
 import "./muestra.css";
 
 export const metadata: Metadata = {
@@ -15,17 +15,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-type Alumno = {
-  id: string;
-  name: string;
-  role: string;
-  url?: string;
-  frase: string;
-  folder: string | null; // carpeta subida a la web del taller ("" = portfolio principal)
-  projects: number;
-};
-
-async function getAlumnos(): Promise<Alumno[]> {
+async function getCuentas(): Promise<Cuenta[]> {
   if (!supabaseAdminConfigured || !supabaseAdmin) return [];
   const { data: profiles } = await supabaseAdmin.from("profiles").select("id, name, role").order("name");
   if (!profiles) return [];
@@ -56,27 +46,15 @@ async function getAlumnos(): Promise<Alumno[]> {
         role: p.role,
         url,
         frase,
-        folder: hasIndex ? "" : folders[0] ?? null,
-        projects: folders.length,
+        folders,
+        hasIndex,
       };
     }),
   );
 }
 
 export default async function MuestraPage() {
-  const alumnos = await getAlumnos();
-  const nombres = alumnos.filter((a) => a.role === "student").map((a) => a.name);
-  const listos = alumnos
-    .filter((a) => a.url || a.folder !== null)
-    .map((a) => {
-      if (a.role === "student") return a;
-      // Subido desde una cuenta de tallerista: la tarjeta no lleva su nombre.
-      const name = autorDe(`${a.frase} ${a.folder || ""}`, nombres) ?? DEL_TALLER;
-      return { ...a, name, frase: normal(a.frase) === normal(name) ? "" : a.frase, projects: 0 };
-    });
-  const publicados = new Set(listos.map((a) => a.name));
-  // En "En camino" van solo alumnos que todavía no aparecen en ninguna tarjeta.
-  const faltan = alumnos.filter((a) => a.role === "student" && !publicados.has(a.name));
+  const { tarjetas, faltan } = armarTarjetas(await getCuentas());
 
   return (
     <>
@@ -97,31 +75,28 @@ export default async function MuestraPage() {
       </header>
 
       <main className="wrap mu-main">
-        {listos.length > 0 ? (
+        {tarjetas.length > 0 ? (
           <div className="mu-grid">
-            {listos.map((a) => {
-              const interno = `/ver?id=${a.id}`;
+            {tarjetas.map((t) => {
               const contenido = (
                 <>
-                  <Preview url={a.url} id={a.id} folder={a.folder || ""} title={`Portfolio de ${a.name}`} />
+                  <Preview url={t.url} id={t.id} folder={t.folder} title={`Portfolio de ${t.name}`} />
                   <div className="mu-info">
-                    <span className="mu-avatar">{a.name.trim().charAt(0).toUpperCase()}</span>
+                    <span className="mu-avatar">{t.name.trim().charAt(0).toUpperCase()}</span>
                     <span className="mu-text">
-                      <b>{a.name}</b>
-                      <small>
-                        {a.frase || (a.projects > 0 ? `${a.projects} proyecto${a.projects === 1 ? "" : "s"}` : "Portfolio")}
-                      </small>
+                      <b>{t.name}</b>
+                      <small>{t.detalle}</small>
                     </span>
                     <span className="mu-go">Ver →</span>
                   </div>
                 </>
               );
-              return a.url ? (
-                <a key={a.id} className="mu-card" href={a.url} target="_blank" rel="noreferrer noopener">
+              return t.url ? (
+                <a key={t.key} className="mu-card" href={t.href} target="_blank" rel="noreferrer noopener">
                   {contenido}
                 </a>
               ) : (
-                <Link key={a.id} className="mu-card" href={interno}>
+                <Link key={t.key} className="mu-card" href={t.href}>
                   {contenido}
                 </Link>
               );

@@ -26,7 +26,7 @@ export default async function VerPage({ searchParams }: { searchParams: { id?: s
       projects = real.filter((f) => !f.id).map((f) => f.name);
       if (prof.role !== "student") {
         const { data: alumnos } = await supabaseAdmin.from("profiles").select("name").eq("role", "student");
-        nombre = autorDe(projects.join(" "), (alumnos || []).map((a) => a.name)) ?? DEL_TALLER;
+        nombre = autorDe(p ?? (projects.length === 1 ? projects[0] : ""), (alumnos || []).map((a) => a.name)) ?? DEL_TALLER;
       }
     }
   }
