@@ -91,7 +91,7 @@ export default function SumarPortfolio({ yo, alumno }: { yo: { id: string; name:
         <>
           {saved && (
             <p className="mu-note">
-              Ojo: hay un link guardado y la muestra usa ese. Para que se vean las carpetas, sacá el link en la otra pestaña.
+              Hay un link guardado: en la muestra se ven el link y también cada carpeta que subas.
             </p>
           )}
           <ProjectUploader alumno={alumno} />

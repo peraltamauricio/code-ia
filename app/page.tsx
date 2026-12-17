@@ -54,7 +54,7 @@ async function getCuentas(): Promise<Cuenta[]> {
 }
 
 export default async function MuestraPage() {
-  const { tarjetas, faltan } = armarTarjetas(await getCuentas());
+  const tarjetas = armarTarjetas(await getCuentas());
 
   return (
     <>
@@ -68,7 +68,7 @@ export default async function MuestraPage() {
             Lo que <em>crearon</em>
           </h1>
           <p>
-            Cada tarjeta es el portfolio de un chico o chica del taller: páginas hechas con HTML, CSS y la ayuda de la
+            Cada tarjeta es un trabajo de un chico o chica del taller: páginas hechas con HTML, CSS y la ayuda de la
             inteligencia artificial. Tocá una para recorrerla.
           </p>
         </div>
@@ -80,7 +80,7 @@ export default async function MuestraPage() {
             {tarjetas.map((t) => {
               const contenido = (
                 <>
-                  <Preview url={t.url} id={t.id} folder={t.folder} title={`Portfolio de ${t.name}`} />
+                  <Preview url={t.url} id={t.id} folder={t.folder} title={`${t.detalle} · ${t.name}`} />
                   <div className="mu-info">
                     <span className="mu-avatar">{t.name.trim().charAt(0).toUpperCase()}</span>
                     <span className="mu-text">
@@ -104,15 +104,6 @@ export default async function MuestraPage() {
           </div>
         ) : (
           <p className="mu-empty">Muy pronto vas a ver acá los trabajos del taller. 🚀</p>
-        )}
-
-        {faltan.length > 0 && (
-          <div className="mu-soon">
-            <span>En camino:</span>
-            {faltan.map((a) => (
-              <i key={a.id}>{a.name}</i>
-            ))}
-          </div>
         )}
 
         <MiPortfolio />
