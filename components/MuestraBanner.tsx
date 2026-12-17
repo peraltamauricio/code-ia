@@ -5,7 +5,7 @@ import "@/app/muestra.css";
 export default function MuestraBanner() {
   return (
     <div className="wrap" id="muestra">
-      <Link href="/muestra" className="mu-banner">
+      <Link href="/" className="mu-banner">
         <div>
           <small>✨ Para las familias</small>
           <h2>La muestra: mirá lo que crearon</h2>

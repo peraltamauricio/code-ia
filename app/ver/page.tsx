@@ -29,7 +29,7 @@ export default async function VerPage({ searchParams }: { searchParams: { id?: s
   return (
     <>
       <div className="bg-grid" />
-      <SubNav links={[{ href: "/muestra", label: "⭐ muestra" }]} />
+      <SubNav links={[{ href: "/", label: "⭐ muestra" }]} />
       <section className="section" style={{ borderTop: "none" }}>
         {found ? (
           <Viewer id={id} nombre={nombre} projects={projects} hasPortfolio={hasPortfolio} p={p} />

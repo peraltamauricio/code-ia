@@ -138,7 +138,7 @@ export default function Viewer({
           <button type="button" className="btn" onClick={copiarLink}>
             {copiado ? "✓ ¡Link copiado!" : "🔗 Copiar link"}
           </button>
-          <Link className="btn" href="/muestra">
+          <Link className="btn" href="/">
             ⭐ Volver a la muestra
           </Link>
         </div>

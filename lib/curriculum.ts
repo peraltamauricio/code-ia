@@ -321,7 +321,7 @@ export const curriculum: ClassSession[] = [
       "Netlify publica tu carpeta gratis con un link propio: se arrastra la carpeta y listo, sin GitHub.",
       "Checklist antes de subir: index.html en minúscula, imágenes adentro de la carpeta, rutas sin C:\\.",
       "Cómo actualizar: si cambiás algo, volvés a subir la carpeta y el link se actualiza.",
-      "Plan B: si Netlify se complica, tu portfolio igual está en la galería de alumnos (/alumnos).",
+      "Plan B: si Netlify se complica, tu portfolio igual está en la muestra (la página principal).",
       "Cómo presentar en 2 minutos: qué hice, qué fue lo más difícil y qué aprendí.",
     ],
     practica: [
@@ -329,7 +329,7 @@ export const curriculum: ClassSession[] = [
       "Abrir el link desde el celular y comprobar que se vean todas las páginas y las imágenes.",
       "Cambiar algo, volver a subir y ver cómo se actualiza.",
       "Gran final: torneo del quiz en vivo con el ranking en el proyector.",
-      "Cada participante presenta su portfolio publicado (2 minutos). Galería de alumnos (/alumnos) abierta para las familias.",
+      "Cada participante presenta su portfolio publicado (2 minutos). La muestra (página principal) abierta para las familias.",
     ],
     entregable: "Portfolio y páginas online con link de Netlify + presentación breve ante el grupo.",
     desafio: "Mandarle el link a alguien de tu familia y que lo abra desde su celular.",

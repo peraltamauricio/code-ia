@@ -1620,3 +1620,9 @@ footer .brand-mini {
     transition: none;
   }
 }
+
+/* El acceso al taller se ve también en el celular */
+.nav .nav-cta.subnav-home {
+  display: inline-flex;
+  white-space: nowrap;
+}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 
-export type Player = { id: string; nickname: string; name: string };
+export type Player = { id: string; nickname: string; name: string; role?: string };
 export type ScoreRow = { nickname: string; score: number; hits: number; total: number; cat: string; created_at: string };
 
 /** Quién está jugando (si entró al portal). null = no logueado. */
@@ -21,7 +21,7 @@ export function usePlayer() {
       if (session) {
         const { data } = await supabase
           .from("profiles")
-          .select("id, nickname, name")
+          .select("id, nickname, name, role")
           .eq("id", session.user.id)
           .single();
         if (alive && data) setPlayer(data as Player);

@@ -119,6 +119,6 @@ legacy-static/  versión estática vieja (HTML puro), sin uso; se puede borrar
 - `/alumnos` → la galería con una tarjeta por alumno (cantidad de proyectos) que lleva a su `/ver`.
 - **Hace falta correr en Supabase** la policy `projects_select_own_folder` (está en `supabase-schema.sql`, sección 2) para que el alumno pueda ver su lista y re-subir archivos.
 
-## La muestra (`/muestra`)
+## La muestra (`/`, página principal)
 
-Página para las familias con el portfolio de cada alumno en una tarjeta con vista previa. El alumno (logueado) pega ahí el link de Vercel (o GitHub Pages); se guarda en `projects/<id>/link.json` y se valida con [lib/links.ts](lib/links.ts). Si no tiene link pero subió carpetas en `/portfolio`, se muestran esas. `/alumnos` redirige a `/muestra` y el inicio tiene un aviso destacado.
+Página para las familias con el portfolio de cada alumno en una tarjeta con vista previa. El alumno (logueado) pega ahí el link de Vercel (o GitHub Pages); se guarda en `projects/<id>/link.json` y se valida con [lib/links.ts](lib/links.ts). Si no tiene link pero subió carpetas en `/portfolio`, se muestran esas. `/muestra` y `/alumnos` redirigen a `/`; el sitio del taller está en `/taller`. Los talleristas (rol `admin`) ven abajo de la muestra un selector para subir las carpetas en nombre de un alumno (requiere correr una vez [supabase-talleristas.sql](supabase-talleristas.sql)).

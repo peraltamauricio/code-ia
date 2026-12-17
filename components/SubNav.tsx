@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 
 /** Barra de arriba para las páginas internas (/guia, /jugar). */
-export default function SubNav({ links = [] }: { links?: { href: string; label: string }[] }) {
+export default function SubNav({ links = [], volver = true }: { links?: { href: string; label: string }[]; volver?: boolean }) {
   return (
     <header className="nav">
       <div className="nav-inner">
@@ -12,13 +12,15 @@ export default function SubNav({ links = [] }: { links?: { href: string; label: 
         </Link>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           {links.map((l) => (
-            <Link key={l.href} className="btn nav-cta subnav-extra" href={l.href}>
+            <Link key={l.href} className={`btn nav-cta ${volver ? "subnav-extra" : "subnav-home"}`} href={l.href}>
               {l.label}
             </Link>
           ))}
-          <Link className="btn nav-cta" href="/">
-            ← volver al sitio
-          </Link>
+          {volver && (
+            <Link className="btn nav-cta subnav-home" href="/taller">
+              ← volver al taller
+            </Link>
+          )}
         </div>
       </div>
     </header>

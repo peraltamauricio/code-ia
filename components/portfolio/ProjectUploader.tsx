@@ -1,7 +1,8 @@
 "use client";
 
 // "Mis proyectos": cada alumno arrastra (o elige) la carpeta de cada proyecto y todos
-// aparecen juntos en su página de portfolio (/ver) y en la galería (/alumnos).
+// aparecen juntos en su página de portfolio (/ver) y en la muestra (la página principal).
+// Con `alumno`, un tallerista sube los proyectos en nombre de ese chico o chica.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -60,9 +61,10 @@ async function walk(entry: Entry, out: Item[]) {
   }
 }
 
-export default function ProjectUploader() {
+export default function ProjectUploader({ alumno }: { alumno?: { id: string; name: string } }) {
   const router = useRouter();
   const { player, ready } = usePlayer();
+  const duenio = alumno?.id ?? player?.id; // carpeta donde se guarda
   const [projects, setProjects] = useState<string[]>([]);
   const [hasPortfolio, setHasPortfolio] = useState(false);
   const [nombre, setNombre] = useState("");
@@ -73,19 +75,19 @@ export default function ProjectUploader() {
   const busy = !!prog;
 
   const load = useCallback(async () => {
-    if (!supabase || !player) return;
-    const { data } = await supabase.storage.from("projects").list(player.id, { limit: 200 });
+    if (!supabase || !duenio) return;
+    const { data } = await supabase.storage.from("projects").list(duenio, { limit: 200 });
     const real = (data || []).filter((f) => f.name !== ".emptyFolderPlaceholder");
     setProjects(real.filter((f) => !f.id).map((f) => f.name));
     setHasPortfolio(real.some((f) => f.id && f.name.toLowerCase() === "index.html"));
-  }, [player]);
+  }, [duenio]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   async function subir(items: Item[], carpeta?: string) {
-    if (!supabase || !player || busy) return;
+    if (!supabase || !duenio || busy) return;
     const nombreFinal = nombre.trim() || (carpeta ? prettyName(slugify(carpeta)) : "");
     if (!nombreFinal) return setMsg({ ok: false, text: "Escribí cómo se llama el proyecto (por ejemplo, Spotify) y probá de nuevo." });
     if (items.length === 0) return setMsg({ ok: false, text: "No encontré archivos. Probá arrastrando la carpeta del proyecto." });
@@ -108,7 +110,7 @@ export default function ProjectUploader() {
         });
       ok[ok.indexOf(sueltos[0])] = { file: sueltos[0].file, rel: "index.html" };
     }
-    if (projects.includes(slug) && !confirm(`Ya tenés un proyecto "${prettyName(slug)}". Si seguís, se pisan los archivos con el mismo nombre. ¿Seguro?`)) return;
+    if (projects.includes(slug) && !confirm(`Ya hay un proyecto "${prettyName(slug)}". Si seguís, se pisan los archivos con el mismo nombre. ¿Seguro?`)) return;
 
     setMsg(null);
     let fails = 0;
@@ -120,10 +122,14 @@ export default function ProjectUploader() {
       const ext = (segs[segs.length - 1].split(".").pop() || "").toLowerCase();
       const { error } = await supabase.storage
         .from("projects")
-        .upload(`${player.id}/${slug}/${segs.join("/")}`, file, { upsert: true, contentType: MIME[ext] || file.type || undefined });
+        .upload(`${duenio}/${slug}/${segs.join("/")}`, file, { upsert: true, contentType: MIME[ext] || file.type || undefined });
       if (error) {
         fails++;
-        setMsg({ ok: false, text: `No se pudo subir ${rel}: ${error.message}` });
+        const falta = alumno && /row-level security/i.test(error.message);
+        setMsg({
+          ok: false,
+          text: falta ? "Falta el permiso de tallerista en Supabase: hay que correr el SQL una vez." : `No se pudo subir ${rel}: ${error.message}`,
+        });
       }
     }
     setProg(null);
@@ -132,7 +138,7 @@ export default function ProjectUploader() {
     if (fails === 0) {
       setMsg({
         ok: true,
-        text: `🎉 ¡Listo! «${prettyName(slug)}» ya está en tu portfolio.${skipped ? ` (No se subieron ${skipped} archivos: tipo no permitido o muy pesados.)` : ""}`,
+        text: `🎉 ¡Listo! «${prettyName(slug)}» ya está en ${alumno ? `el portfolio de ${alumno.name}` : "tu portfolio"}.${skipped ? ` (No se subieron ${skipped} archivos: tipo no permitido o muy pesados.)` : ""}`,
       });
       setNombre("");
     }
@@ -181,10 +187,10 @@ export default function ProjectUploader() {
   }
 
   async function borrar(slug: string) {
-    if (!supabase || !player) return;
+    if (!supabase || !duenio) return;
     if (!confirm(`¿Borrar el proyecto "${prettyName(slug)}" y todos sus archivos? No se puede deshacer.`)) return;
     setProg({ i: 0, n: 1 });
-    const paths = await listAll(`${player.id}/${slug}`);
+    const paths = await listAll(`${duenio}/${slug}`);
     if (paths.length) await supabase.storage.from("projects").remove(paths);
     setProg(null);
     setMsg({ ok: true, text: `Se borró «${prettyName(slug)}».` });
@@ -192,7 +198,7 @@ export default function ProjectUploader() {
     router.refresh();
   }
 
-  const home = player ? `/ver?id=${encodeURIComponent(player.id)}` : "/muestra";
+  const home = duenio ? `/ver?id=${encodeURIComponent(duenio)}` : "/";
 
   if (!ready) return <div className="pu panel"><p className="pu-muted">Cargando…</p></div>;
 
@@ -212,16 +218,16 @@ export default function ProjectUploader() {
   return (
     <div className="pu panel">
       <div className="pu-top">
-        <span className="pu-avatar">{player.name.trim().charAt(0).toUpperCase()}</span>
+        <span className="pu-avatar">{(alumno?.name ?? player.name).trim().charAt(0).toUpperCase()}</span>
         <div>
-          <b>Hola, {player.name} 👋</b>
+          <b>{alumno ? `Portfolio de ${alumno.name}` : `Hola, ${player.name} 👋`}</b>
           <div className="pu-muted">
-            {projects.length === 0 ? "Todavía no subiste ningún proyecto." : `Tenés ${projects.length} proyecto${projects.length === 1 ? "" : "s"} en tu portfolio.`}
+            {projects.length === 0 ? "Todavía no hay proyectos subidos." : `${projects.length} proyecto${projects.length === 1 ? "" : "s"} en el portfolio.`}
           </div>
         </div>
         {(projects.length > 0 || hasPortfolio) && (
           <Link className="btn" href={home} style={{ marginLeft: "auto" }}>
-            👀 Ver mi portfolio
+            👀 Ver portfolio
           </Link>
         )}
       </div>
@@ -306,7 +312,7 @@ export default function ProjectUploader() {
       <div className="pu-step">
         <span className="pu-num">3</span>
         <div className="pu-step-body">
-          <div className="pu-label">Tus proyectos subidos</div>
+          <div className="pu-label">Proyectos subidos</div>
           {projects.length === 0 ? (
             <p className="pu-muted" style={{ margin: 0 }}>Cuando subas el primero aparece acá. Repetí los pasos 1 y 2 con cada proyecto.</p>
           ) : (

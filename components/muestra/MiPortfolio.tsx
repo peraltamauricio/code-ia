@@ -9,6 +9,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { usePlayer } from "@/components/juegos/players";
 import { cleanLink, LINK_FILE } from "@/lib/links";
 import ProjectUploader from "@/components/portfolio/ProjectUploader";
+import SubirPorAlumno from "./SubirPorAlumno";
 
 export default function MiPortfolio() {
   const router = useRouter();
@@ -85,6 +86,8 @@ export default function MiPortfolio() {
         </Link>
       </div>
     );
+
+  if (player.role === "admin") return <SubirPorAlumno />;
 
   return (
     <div className="mu-me">

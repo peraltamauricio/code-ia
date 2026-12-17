@@ -5,12 +5,12 @@ import Link from "next/link";
 import Image from "next/image";
 
 const LINKS = [
-  { href: "/#proxima", label: "próxima" },
-  { href: "/#clases", label: "clases" },
+  { href: "/taller#proxima", label: "próxima" },
+  { href: "/taller#clases", label: "clases" },
   { href: "/jugar", label: "jugar" },
   { href: "/portfolio", label: "portfolio" },
   { href: "/guia", label: "guía" },
-  { href: "/muestra", label: "muestra" },
+  { href: "/", label: "muestra" },
 ];
 
 export default function Nav() {

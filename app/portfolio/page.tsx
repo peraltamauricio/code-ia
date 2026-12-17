@@ -13,7 +13,7 @@ export default function PortfolioPage() {
   return (
     <>
       <div className="bg-grid" />
-      <SubNav links={[{ href: "/muestra", label: "⭐ muestra" }, { href: "/guia", label: "📖 guía" }]} />
+      <SubNav links={[{ href: "/", label: "⭐ muestra" }, { href: "/guia", label: "📖 guía" }]} />
 
       <section className="section" id="proyectos" style={{ borderTop: "none" }}>
         <div className="wrap">
@@ -23,7 +23,7 @@ export default function PortfolioPage() {
             <p className="section-desc">
               Tu presentación, tu Spotify, tu Pinterest, tu juego… Subí <b>una carpeta por proyecto</b> y se ven todos
               juntos en tu página de portfolio. Esa página aparece en la{" "}
-              <Link href="/muestra" style={{ color: "var(--violet-soft)" }}>
+              <Link href="/" style={{ color: "var(--violet-soft)" }}>
                 galería de todos los alumnos
               </Link>
               .
