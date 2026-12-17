@@ -1,6 +1,7 @@
 import SubNav from "@/components/SubNav";
 import Viewer from "@/components/portfolio/Viewer";
 import { supabaseAdmin, supabaseAdminConfigured } from "@/lib/supabaseAdmin";
+import { autorDe, DEL_TALLER } from "@/lib/autor";
 
 export const revalidate = 0;
 
@@ -15,7 +16,7 @@ export default async function VerPage({ searchParams }: { searchParams: { id?: s
   let found = false;
 
   if (supabaseAdminConfigured && supabaseAdmin && /^[0-9a-f-]{36}$/i.test(id)) {
-    const { data: prof } = await supabaseAdmin.from("profiles").select("name").eq("id", id).maybeSingle();
+    const { data: prof } = await supabaseAdmin.from("profiles").select("name, role").eq("id", id).maybeSingle();
     if (prof) {
       found = true;
       nombre = prof.name;
@@ -23,6 +24,10 @@ export default async function VerPage({ searchParams }: { searchParams: { id?: s
       const real = (items || []).filter((f) => f.name !== ".emptyFolderPlaceholder");
       hasPortfolio = real.some((f) => f.id && f.name.toLowerCase() === "index.html");
       projects = real.filter((f) => !f.id).map((f) => f.name);
+      if (prof.role !== "student") {
+        const { data: alumnos } = await supabaseAdmin.from("profiles").select("name").eq("role", "student");
+        nombre = autorDe(projects.join(" "), (alumnos || []).map((a) => a.name)) ?? DEL_TALLER;
+      }
     }
   }
 

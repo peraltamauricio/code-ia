@@ -5,6 +5,7 @@ import MiPortfolio from "@/components/muestra/MiPortfolio";
 import Preview from "@/components/muestra/Preview";
 import { supabaseAdmin, supabaseAdminConfigured } from "@/lib/supabaseAdmin";
 import { cleanLink, LINK_FILE } from "@/lib/links";
+import { autorDe, DEL_TALLER, normal } from "@/lib/autor";
 import "./muestra.css";
 
 export const metadata: Metadata = {
@@ -64,9 +65,18 @@ async function getAlumnos(): Promise<Alumno[]> {
 
 export default async function MuestraPage() {
   const alumnos = await getAlumnos();
-  const listos = alumnos.filter((a) => a.url || a.folder !== null);
-  // Las cuentas de tallerista aparecen solo si tienen algo subido; nunca en "En camino".
-  const faltan = alumnos.filter((a) => a.role === "student" && !a.url && a.folder === null);
+  const nombres = alumnos.filter((a) => a.role === "student").map((a) => a.name);
+  const listos = alumnos
+    .filter((a) => a.url || a.folder !== null)
+    .map((a) => {
+      if (a.role === "student") return a;
+      // Subido desde una cuenta de tallerista: la tarjeta no lleva su nombre.
+      const name = autorDe(`${a.frase} ${a.folder || ""}`, nombres) ?? DEL_TALLER;
+      return { ...a, name, frase: normal(a.frase) === normal(name) ? "" : a.frase, projects: 0 };
+    });
+  const publicados = new Set(listos.map((a) => a.name));
+  // En "En camino" van solo alumnos que todavía no aparecen en ninguna tarjeta.
+  const faltan = alumnos.filter((a) => a.role === "student" && !publicados.has(a.name));
 
   return (
     <>

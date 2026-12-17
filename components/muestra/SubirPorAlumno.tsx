@@ -12,6 +12,7 @@ export default function SubirPorAlumno({ yo }: { yo: { id: string; name: string 
   const [alumnos, setAlumnos] = useState<Alumno[]>([]);
   const [id, setId] = useState("");
   const elegido = alumnos.find((a) => a.id === id);
+  const mia = id === yo.id; // para ver o sacar lo que quedó en la cuenta del tallerista
 
   useEffect(() => {
     supabase
@@ -35,9 +36,13 @@ export default function SubirPorAlumno({ yo }: { yo: { id: string; name: string 
               {a.name}
             </button>
           ))}
+          <button type="button" className={`pu-chip${mia ? " is-on" : ""}`} onClick={() => setId(yo.id)}>
+            👤 Mi cuenta
+          </button>
         </div>
       </div>
       {elegido && <SumarPortfolio key={elegido.id} yo={yo} alumno={elegido} />}
+      {mia && <SumarPortfolio key={yo.id} yo={yo} />}
     </div>
   );
 }
