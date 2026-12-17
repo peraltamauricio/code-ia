@@ -118,3 +118,7 @@ legacy-static/  versión estática vieja (HTML puro), sin uso; se puede borrar
 - `/ver?id=<id>` → la página pública de cada alumno: su portfolio arriba y la grilla de todos sus proyectos con vista previa. `/ver?id=<id>&p=<proyecto>` muestra un proyecto solo. Se arma en el navegador (`lib/proyectos.ts → bundle`): mete el CSS/JS adentro y apunta las imágenes al bucket, así no depende de que Supabase sirva HTML.
 - `/alumnos` → la galería con una tarjeta por alumno (cantidad de proyectos) que lleva a su `/ver`.
 - **Hace falta correr en Supabase** la policy `projects_select_own_folder` (está en `supabase-schema.sql`, sección 2) para que el alumno pueda ver su lista y re-subir archivos.
+
+## La muestra (`/muestra`)
+
+Página para las familias con el portfolio de cada alumno en una tarjeta con vista previa. El alumno (logueado) pega ahí el link de Vercel (o GitHub Pages); se guarda en `projects/<id>/link.json` y se valida con [lib/links.ts](lib/links.ts). Si no tiene link pero subió carpetas en `/portfolio`, se muestran esas. `/alumnos` redirige a `/muestra` y el inicio tiene un aviso destacado.

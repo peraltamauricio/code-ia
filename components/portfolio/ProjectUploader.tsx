@@ -183,7 +183,7 @@ export default function ProjectUploader() {
     load();
   }
 
-  const home = player ? `/ver?id=${encodeURIComponent(player.id)}` : "/alumnos";
+  const home = player ? `/ver?id=${encodeURIComponent(player.id)}` : "/muestra";
 
   if (!ready) return <div className="pu panel"><p className="pu-muted">Cargando…</p></div>;
 

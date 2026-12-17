@@ -1,0 +1,238 @@
+/* =====================================================================
+   LA MUESTRA (/muestra) y su aviso en el inicio
+   ===================================================================== */
+.mu-hero {
+  text-align: center;
+  padding: 120px 0 36px;
+  background:
+    radial-gradient(600px 260px at 30% 20%, rgba(168, 85, 247, 0.28), transparent 70%),
+    radial-gradient(600px 260px at 70% 40%, rgba(59, 130, 246, 0.2), transparent 70%);
+}
+.mu-badge {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.1);
+  color: var(--amber);
+  font-size: 13px;
+  font-weight: 700;
+}
+.mu-hero h1 {
+  margin: 16px 0 10px;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(40px, 9vw, 84px);
+  line-height: 1;
+}
+.mu-hero h1 em {
+  font-style: normal;
+  background: linear-gradient(90deg, #c48bff, #60a5fa, #34d399);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.mu-hero p {
+  max-width: 620px;
+  margin: 0 auto;
+  color: var(--ink-dim);
+  line-height: 1.6;
+}
+.mu-main {
+  padding-bottom: 60px;
+}
+.mu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+  gap: 22px;
+}
+.mu-card {
+  display: block;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid var(--panel-line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+.mu-card:hover,
+.mu-card:focus-visible {
+  transform: translateY(-6px);
+  border-color: var(--violet-soft);
+  box-shadow: 0 20px 44px rgba(124, 58, 237, 0.35);
+}
+.mu-thumb {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  color: #666;
+  font-size: 13px;
+}
+/* La página se dibuja al tamaño de una compu (1200px) y se achica al ancho de la tarjeta. */
+.mu-thumb iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1200px;
+  height: 750px;
+  border: 0;
+  transform: scale(0.29);
+  transform: scale(tan(atan2(100cqw, 1200px)));
+  transform-origin: top left;
+  pointer-events: none;
+}
+.mu-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.mu-avatar {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 19px;
+  color: #fff;
+  background: linear-gradient(135deg, #a855f7, #3b82f6);
+}
+.mu-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.mu-text b {
+  font-size: 17px;
+}
+.mu-text small {
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mu-go {
+  color: var(--violet-soft);
+  font-weight: 700;
+  font-size: 13px;
+}
+.mu-empty {
+  text-align: center;
+  color: var(--ink-dim);
+  padding: 30px 0;
+}
+.mu-soon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 30px;
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+.mu-soon i {
+  font-style: normal;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--panel-line);
+}
+.mu-mine {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  max-width: 760px;
+  margin: 46px auto 0;
+  padding: 20px 24px;
+}
+.mu-mine:hover {
+  transform: none;
+}
+.mu-mine p {
+  margin: 4px 0 0;
+  color: var(--ink-faint);
+  font-size: 13px;
+}
+.mu-mine.is-form {
+  flex-direction: column;
+  align-items: stretch;
+}
+.mu-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+.mu-fields label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.mu-fields input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-line);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+.mu-fields input:focus {
+  outline: none;
+  border-color: var(--violet-soft);
+  box-shadow: 0 0 0 3px rgba(196, 139, 255, 0.2);
+}
+.mu-ok {
+  color: #6ee7b7 !important;
+}
+.mu-alt a {
+  color: var(--violet-soft);
+}
+
+/* Aviso en la página de inicio */
+.mu-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 28px auto;
+  padding: 26px 30px;
+  border-radius: 24px;
+  border: 1px solid rgba(196, 139, 255, 0.45);
+  background: linear-gradient(120deg, rgba(168, 85, 247, 0.25), rgba(59, 130, 246, 0.18), rgba(52, 211, 153, 0.14));
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.mu-banner:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 44px rgba(124, 58, 237, 0.35);
+}
+.mu-banner h2 {
+  margin: 4px 0 4px;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(22px, 4vw, 34px);
+}
+.mu-banner p {
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: 14px;
+}
+.mu-banner small {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.nav .nav-cta {
+  white-space: nowrap;
+}

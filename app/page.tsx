@@ -1,6 +1,7 @@
 import ScrollFx from "@/components/ScrollFx";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
+import MuestraBanner from "@/components/MuestraBanner";
 import StatusBar from "@/components/StatusBar";
 import Niveles from "@/components/Niveles";
 import ProximaClase from "@/components/ProximaClase";
@@ -19,6 +20,7 @@ export default function Home() {
       <ScrollFx />
       <Nav />
       <Hero />
+      <MuestraBanner />
       <StatusBar />
       <ProximaClase />
       <Niveles />

@@ -10,7 +10,7 @@ const LINKS = [
   { href: "/jugar", label: "jugar" },
   { href: "/portfolio", label: "portfolio" },
   { href: "/guia", label: "guía" },
-  { href: "/alumnos", label: "alumnos" },
+  { href: "/muestra", label: "muestra" },
 ];
 
 export default function Nav() {
