@@ -236,3 +236,46 @@
 .nav .nav-cta {
   white-space: nowrap;
 }
+
+/* Elegir cómo sumar el portfolio */
+.mu-me {
+  max-width: 780px;
+  margin: 46px auto 0;
+}
+.mu-me .mu-mine {
+  margin-top: 0;
+}
+.mu-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.mu-tabs button {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--panel-line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-dim);
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+.mu-tabs button small {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.mu-tabs button.is-on {
+  border-color: var(--violet-soft);
+  background: rgba(196, 139, 255, 0.18);
+  color: #fff;
+}
+.mu-note {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--amber);
+}

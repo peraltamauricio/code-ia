@@ -8,6 +8,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { usePlayer } from "@/components/juegos/players";
 import { cleanLink, LINK_FILE } from "@/lib/links";
+import ProjectUploader from "@/components/portfolio/ProjectUploader";
 
 export default function MiPortfolio() {
   const router = useRouter();
@@ -17,6 +18,7 @@ export default function MiPortfolio() {
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [mode, setMode] = useState<"carpetas" | "link">("carpetas");
 
   const load = useCallback(async () => {
     if (!supabase || !player) return;
@@ -27,6 +29,7 @@ export default function MiPortfolio() {
       setLink(cleanLink(j.url) || "");
       setFrase(typeof j.frase === "string" ? j.frase : "");
       setSaved(true);
+      setMode("link");
     } catch {}
   }, [player]);
 
@@ -84,6 +87,28 @@ export default function MiPortfolio() {
     );
 
   return (
+    <div className="mu-me">
+      <div className="mu-tabs">
+        <button type="button" className={mode === "carpetas" ? "is-on" : ""} onClick={() => setMode("carpetas")}>
+          📁 Subir mis carpetas
+          <small>si no lo subiste a GitHub</small>
+        </button>
+        <button type="button" className={mode === "link" ? "is-on" : ""} onClick={() => setMode("link")}>
+          🔗 Pegar mi link de Vercel
+          <small>si ya lo publicaste</small>
+        </button>
+      </div>
+      {mode === "carpetas" ? (
+        <>
+          {saved && (
+            <p className="mu-note">
+              Ojo: tenés un link guardado y la muestra usa ese. Para que se vean las carpetas, sacá el link en la otra
+              pestaña.
+            </p>
+          )}
+          <ProjectUploader />
+        </>
+      ) : (
     <form className="mu-mine panel is-form" onSubmit={guardar}>
       <div className="mu-mine-head">
         <b>Hola, {player.name} 👋 {saved ? "Tu portfolio está en la muestra" : "Sumá tu portfolio"}</b>
@@ -110,10 +135,8 @@ export default function MiPortfolio() {
         )}
       </div>
       {msg && <p className={msg.ok ? "mu-ok" : "portal-error"}>{msg.text}</p>}
-      <p className="mu-alt">
-        ¿Todavía no lo subiste a Vercel? También podés{" "}
-        <Link href="/portfolio">subir las carpetas de tus proyectos</Link>.
-      </p>
     </form>
+      )}
+    </div>
   );
 }

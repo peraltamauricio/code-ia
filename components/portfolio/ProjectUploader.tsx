@@ -4,6 +4,7 @@
 // aparecen juntos en su página de portfolio (/ver) y en la galería (/alumnos).
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChangeEvent, DragEvent, useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { usePlayer } from "@/components/juegos/players";
@@ -60,6 +61,7 @@ async function walk(entry: Entry, out: Item[]) {
 }
 
 export default function ProjectUploader() {
+  const router = useRouter();
   const { player, ready } = usePlayer();
   const [projects, setProjects] = useState<string[]>([]);
   const [hasPortfolio, setHasPortfolio] = useState(false);
@@ -96,11 +98,16 @@ export default function ProjectUploader() {
       if (ALLOWED.test(it.rel) && it.file.size <= MAX_FILE_MB * 1024 * 1024) ok.push(it);
       else skipped++;
     }
-    if (!ok.some((it) => /^index\.html?$/i.test(it.rel)))
-      return setMsg({
-        ok: false,
-        text: "Falta el archivo index.html (el principal) arriba de todo en la carpeta. Revisá que se llame así, en minúscula.",
-      });
+    // Si no hay index.html pero hay UN solo .html (por ejemplo spotify.html), ese es el principal.
+    if (!ok.some((it) => /^index\.html?$/i.test(it.rel))) {
+      const sueltos = ok.filter((it) => !it.rel.includes("/") && /\.html?$/i.test(it.rel));
+      if (sueltos.length !== 1)
+        return setMsg({
+          ok: false,
+          text: "Falta el archivo index.html (el principal) arriba de todo en la carpeta. Renombrá tu página principal a index.html y probá de nuevo.",
+        });
+      ok[ok.indexOf(sueltos[0])] = { file: sueltos[0].file, rel: "index.html" };
+    }
     if (projects.includes(slug) && !confirm(`Ya tenés un proyecto "${prettyName(slug)}". Si seguís, se pisan los archivos con el mismo nombre. ¿Seguro?`)) return;
 
     setMsg(null);
@@ -121,6 +128,7 @@ export default function ProjectUploader() {
     }
     setProg(null);
     await load();
+    router.refresh(); // para que la tarjeta aparezca en la muestra sin recargar
     if (fails === 0) {
       setMsg({
         ok: true,
@@ -181,6 +189,7 @@ export default function ProjectUploader() {
     setProg(null);
     setMsg({ ok: true, text: `Se borró «${prettyName(slug)}».` });
     load();
+    router.refresh();
   }
 
   const home = player ? `/ver?id=${encodeURIComponent(player.id)}` : "/muestra";
