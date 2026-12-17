@@ -232,6 +232,16 @@ export default function ProjectUploader({ alumno }: { alumno?: { id: string; nam
         )}
       </div>
 
+      {!alumno && player.role === "admin" && (
+        <div className="pu-msg is-err">
+          Estás subiendo a <b>tu cuenta</b>. Para subir el proyecto de un alumno usá el{" "}
+          <Link href="/" className="pu-link">
+            Modo tallerista
+          </Link>
+          .
+        </div>
+      )}
+
       <div className="pu-step">
         <span className="pu-num">1</span>
         <div className="pu-step-body">

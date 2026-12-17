@@ -17,6 +17,7 @@ export const dynamic = "force-dynamic";
 type Alumno = {
   id: string;
   name: string;
+  role: string;
   url?: string;
   frase: string;
   folder: string | null; // carpeta subida a la web del taller ("" = portfolio principal)
@@ -25,7 +26,7 @@ type Alumno = {
 
 async function getAlumnos(): Promise<Alumno[]> {
   if (!supabaseAdminConfigured || !supabaseAdmin) return [];
-  const { data: profiles } = await supabaseAdmin.from("profiles").select("id, name").eq("role", "student").order("name");
+  const { data: profiles } = await supabaseAdmin.from("profiles").select("id, name, role").order("name");
   if (!profiles) return [];
 
   return Promise.all(
@@ -51,6 +52,7 @@ async function getAlumnos(): Promise<Alumno[]> {
       return {
         id: p.id,
         name: p.name,
+        role: p.role,
         url,
         frase,
         folder: hasIndex ? "" : folders[0] ?? null,
@@ -63,7 +65,8 @@ async function getAlumnos(): Promise<Alumno[]> {
 export default async function MuestraPage() {
   const alumnos = await getAlumnos();
   const listos = alumnos.filter((a) => a.url || a.folder !== null);
-  const faltan = alumnos.filter((a) => !a.url && a.folder === null);
+  // Las cuentas de tallerista aparecen solo si tienen algo subido; nunca en "En camino".
+  const faltan = alumnos.filter((a) => a.role === "student" && !a.url && a.folder === null);
 
   return (
     <>
